@@ -13,7 +13,7 @@ try {
         throw 'Commit your changes on main before publishing.'
     }
     $commit = Checked git @('rev-parse','HEAD')
-    $origin = git remote get-url origin 2>$null
+    $origin = if (@(Checked git @('remote')) -contains 'origin') { Checked git @('remote','get-url','origin') }
     if ($origin -and ($origin -notin @($url,"$url.git","git@github.com:$slug.git"))) {
         throw "Unexpected origin: $origin"
     }
