@@ -1,0 +1,18 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+  <PropertyGroup>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>Speedway.Game</RootNamespace>
+    <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <TargetFramework>net10.0</TargetFramework>
+  </PropertyGroup>
+  <ItemGroup><ProjectReference Include="../src/Speedway.Core/Speedway.Core.csproj" /></ItemGroup>
+  <ItemGroup><Compile Include="../tests/Speedway.Checks/CareerBalanceAudit.cs" Link="Checks/CareerBalanceAudit.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../tests/Speedway.Checks/SeasonUpgradeChecks.cs" Link="Checks/SeasonUpgradeChecks.cs" /><Compile Include="../tests/Speedway.Checks/LineBalanceChecks.cs" Link="Checks/LineBalanceChecks.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../tests/Speedway.Checks/EnvironmentChecks.cs" Link="Checks/EnvironmentChecks.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../tests/Speedway.Checks/VenueChecks.cs" Link="Checks/VenueChecks.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../tests/Speedway.Checks/MatchControlChecks.cs" Link="Checks/MatchControlChecks.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../tests/Speedway.Checks/ReplacementChecks.cs" Link="Checks/ReplacementChecks.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../tests/Speedway.Checks/IncidentBalanceChecks.cs" Link="Checks/IncidentBalanceChecks.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../tests/Speedway.Checks/MeetingManagementChecks.cs" Link="Checks/MeetingManagementChecks.cs" /></ItemGroup>
+  <ItemGroup><Compile Include="../tests/Speedway.Checks/CoreChecks.cs" Link="Checks/CoreChecks.cs" /><Compile Include="../tests/Speedway.Checks/ManagerChecks.cs" Link="Checks/ManagerChecks.cs" /><Compile Include="../tests/Speedway.Checks/DevelopmentChecks.cs" Link="Checks/DevelopmentChecks.cs" /><Compile Include="../tests/Speedway.Checks/TrackcraftChecks.cs" Link="Checks/TrackcraftChecks.cs" /></ItemGroup>
+</Project>

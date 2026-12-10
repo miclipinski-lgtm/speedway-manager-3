@@ -1,0 +1,823 @@
+{
+  "schema_version": 1,
+  "status": "research_fixture_not_complete_rules_engine",
+  "verified_on": "2026-10-20",
+  "applies_to_verified_sources": [
+    "pgee-2025",
+    "pgee-2026",
+    "m2e-2025",
+    "m2e-2026",
+    "klz-2025",
+    "klz-2026"
+  ],
+  "source_urls": [
+    "https://archiwum.pzm.pl/pliki/zg/zuzel/2026/Regulaminy/2026pgee_20251017_clean.pdf",
+    "https://archiwum.pzm.pl/pliki/zg/zuzel/2026/Regulaminy/2026_m2e_20251024.pdf",
+    "https://archiwum.pzm.pl/pliki/zg/zuzel/2026/12b_dm_2_ligi_2026.pdf",
+    "https://archiwum.pzm.pl/pliki/zg/zuzel/2025/regulaminy/2025_pgee_20250331.pdf",
+    "https://archiwum.pzm.pl/pliki/zg/zuzel/2025/2025_m2e_20250804a.pdf",
+    "https://archiwum.pzm.pl/pliki/zg/zuzel/2025/regulaminy/12b_dm_2_ligi_2025__1.pdf"
+  ],
+  "primary_transcription_source": "m2e-2025 art. 767",
+  "gate_order": "A inside, D outside",
+  "home_numbers": [
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "away_numbers": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8
+  ],
+  "technical_breaks_after": [
+    4,
+    7,
+    10,
+    13
+  ],
+  "sets": [
+    {
+      "id": 1,
+      "heats": [
+        {
+          "heat": 1,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 1,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "B",
+              "rider_number": 9,
+              "helmet": "red"
+            },
+            {
+              "gate": "C",
+              "rider_number": 3,
+              "helmet": "white"
+            },
+            {
+              "gate": "D",
+              "rider_number": 11,
+              "helmet": "blue"
+            }
+          ]
+        },
+        {
+          "heat": 2,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 15,
+              "helmet": "red"
+            },
+            {
+              "gate": "B",
+              "rider_number": 6,
+              "helmet": "white"
+            },
+            {
+              "gate": "C",
+              "rider_number": 14,
+              "helmet": "blue"
+            },
+            {
+              "gate": "D",
+              "rider_number": 7,
+              "helmet": "yellow"
+            }
+          ]
+        },
+        {
+          "heat": 3,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 5,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "B",
+              "rider_number": 12,
+              "helmet": "blue"
+            },
+            {
+              "gate": "C",
+              "rider_number": 2,
+              "helmet": "white"
+            },
+            {
+              "gate": "D",
+              "rider_number": 13,
+              "helmet": "red"
+            }
+          ]
+        },
+        {
+          "heat": 4,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 14,
+              "helmet": "blue"
+            },
+            {
+              "gate": "B",
+              "rider_number": 4,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "C",
+              "rider_number": 10,
+              "helmet": "red"
+            },
+            {
+              "gate": "D",
+              "rider_number": 6,
+              "helmet": "white"
+            }
+          ]
+        },
+        {
+          "heat": 5,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 11,
+              "helmet": "red"
+            },
+            {
+              "gate": "B",
+              "rider_number": 3,
+              "helmet": "white"
+            },
+            {
+              "gate": "C",
+              "rider_number": 12,
+              "helmet": "blue"
+            },
+            {
+              "gate": "D",
+              "rider_number": 4,
+              "helmet": "yellow"
+            }
+          ]
+        },
+        {
+          "heat": 6,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 13,
+              "helmet": "red"
+            },
+            {
+              "gate": "B",
+              "rider_number": 2,
+              "helmet": "white"
+            },
+            {
+              "gate": "C",
+              "rider_number": 15,
+              "helmet": "blue"
+            },
+            {
+              "gate": "D",
+              "rider_number": 1,
+              "helmet": "yellow"
+            }
+          ]
+        },
+        {
+          "heat": 7,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 7,
+              "helmet": "white"
+            },
+            {
+              "gate": "B",
+              "rider_number": 10,
+              "helmet": "blue"
+            },
+            {
+              "gate": "C",
+              "rider_number": 5,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "D",
+              "rider_number": 9,
+              "helmet": "red"
+            }
+          ]
+        },
+        {
+          "heat": 8,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 3,
+              "helmet": "white"
+            },
+            {
+              "gate": "B",
+              "rider_number": 13,
+              "helmet": "red"
+            },
+            {
+              "gate": "C",
+              "rider_number": 4,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "D",
+              "rider_number": 14,
+              "helmet": "blue"
+            }
+          ]
+        },
+        {
+          "heat": 9,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 9,
+              "helmet": "red"
+            },
+            {
+              "gate": "B",
+              "rider_number": 1,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "C",
+              "rider_number": 10,
+              "helmet": "blue"
+            },
+            {
+              "gate": "D",
+              "rider_number": 2,
+              "helmet": "white"
+            }
+          ]
+        },
+        {
+          "heat": 10,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 6,
+              "helmet": "white"
+            },
+            {
+              "gate": "B",
+              "rider_number": 11,
+              "helmet": "red"
+            },
+            {
+              "gate": "C",
+              "rider_number": 5,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "D",
+              "rider_number": 12,
+              "helmet": "blue"
+            }
+          ]
+        },
+        {
+          "heat": 11,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 12,
+              "helmet": "blue"
+            },
+            {
+              "gate": "B",
+              "rider_number": 4,
+              "helmet": "white"
+            },
+            {
+              "gate": "C",
+              "rider_number": 9,
+              "helmet": "red"
+            },
+            {
+              "gate": "D",
+              "rider_number": 1,
+              "helmet": "yellow"
+            }
+          ]
+        },
+        {
+          "heat": 12,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 2,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "B",
+              "rider_number": 15,
+              "helmet": "blue"
+            },
+            {
+              "gate": "C",
+              "rider_number": 7,
+              "helmet": "white"
+            },
+            {
+              "gate": "D",
+              "rider_number": 11,
+              "helmet": "red"
+            }
+          ]
+        },
+        {
+          "heat": 13,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 10,
+              "helmet": "blue"
+            },
+            {
+              "gate": "B",
+              "rider_number": 5,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "C",
+              "rider_number": 13,
+              "helmet": "red"
+            },
+            {
+              "gate": "D",
+              "rider_number": 3,
+              "helmet": "white"
+            }
+          ]
+        },
+        {
+          "heat": 14,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": null,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "B",
+              "rider_number": null,
+              "helmet": "red"
+            },
+            {
+              "gate": "C",
+              "rider_number": null,
+              "helmet": "white"
+            },
+            {
+              "gate": "D",
+              "rider_number": null,
+              "helmet": "blue"
+            }
+          ]
+        },
+        {
+          "heat": 15,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": null,
+              "helmet": "red"
+            },
+            {
+              "gate": "B",
+              "rider_number": null,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "C",
+              "rider_number": null,
+              "helmet": "blue"
+            },
+            {
+              "gate": "D",
+              "rider_number": null,
+              "helmet": "white"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "heats": [
+        {
+          "heat": 1,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 9,
+              "helmet": "red"
+            },
+            {
+              "gate": "B",
+              "rider_number": 1,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "C",
+              "rider_number": 11,
+              "helmet": "blue"
+            },
+            {
+              "gate": "D",
+              "rider_number": 3,
+              "helmet": "white"
+            }
+          ]
+        },
+        {
+          "heat": 2,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 6,
+              "helmet": "white"
+            },
+            {
+              "gate": "B",
+              "rider_number": 15,
+              "helmet": "red"
+            },
+            {
+              "gate": "C",
+              "rider_number": 7,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "D",
+              "rider_number": 14,
+              "helmet": "blue"
+            }
+          ]
+        },
+        {
+          "heat": 3,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 12,
+              "helmet": "blue"
+            },
+            {
+              "gate": "B",
+              "rider_number": 5,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "C",
+              "rider_number": 13,
+              "helmet": "red"
+            },
+            {
+              "gate": "D",
+              "rider_number": 2,
+              "helmet": "white"
+            }
+          ]
+        },
+        {
+          "heat": 4,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 4,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "B",
+              "rider_number": 14,
+              "helmet": "blue"
+            },
+            {
+              "gate": "C",
+              "rider_number": 6,
+              "helmet": "white"
+            },
+            {
+              "gate": "D",
+              "rider_number": 10,
+              "helmet": "red"
+            }
+          ]
+        },
+        {
+          "heat": 5,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 3,
+              "helmet": "white"
+            },
+            {
+              "gate": "B",
+              "rider_number": 11,
+              "helmet": "red"
+            },
+            {
+              "gate": "C",
+              "rider_number": 4,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "D",
+              "rider_number": 12,
+              "helmet": "blue"
+            }
+          ]
+        },
+        {
+          "heat": 6,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 2,
+              "helmet": "white"
+            },
+            {
+              "gate": "B",
+              "rider_number": 13,
+              "helmet": "red"
+            },
+            {
+              "gate": "C",
+              "rider_number": 1,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "D",
+              "rider_number": 15,
+              "helmet": "blue"
+            }
+          ]
+        },
+        {
+          "heat": 7,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 10,
+              "helmet": "blue"
+            },
+            {
+              "gate": "B",
+              "rider_number": 7,
+              "helmet": "white"
+            },
+            {
+              "gate": "C",
+              "rider_number": 9,
+              "helmet": "red"
+            },
+            {
+              "gate": "D",
+              "rider_number": 5,
+              "helmet": "yellow"
+            }
+          ]
+        },
+        {
+          "heat": 8,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 13,
+              "helmet": "red"
+            },
+            {
+              "gate": "B",
+              "rider_number": 3,
+              "helmet": "white"
+            },
+            {
+              "gate": "C",
+              "rider_number": 14,
+              "helmet": "blue"
+            },
+            {
+              "gate": "D",
+              "rider_number": 4,
+              "helmet": "yellow"
+            }
+          ]
+        },
+        {
+          "heat": 9,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 1,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "B",
+              "rider_number": 9,
+              "helmet": "red"
+            },
+            {
+              "gate": "C",
+              "rider_number": 2,
+              "helmet": "white"
+            },
+            {
+              "gate": "D",
+              "rider_number": 10,
+              "helmet": "blue"
+            }
+          ]
+        },
+        {
+          "heat": 10,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 11,
+              "helmet": "red"
+            },
+            {
+              "gate": "B",
+              "rider_number": 6,
+              "helmet": "white"
+            },
+            {
+              "gate": "C",
+              "rider_number": 12,
+              "helmet": "blue"
+            },
+            {
+              "gate": "D",
+              "rider_number": 5,
+              "helmet": "yellow"
+            }
+          ]
+        },
+        {
+          "heat": 11,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 4,
+              "helmet": "white"
+            },
+            {
+              "gate": "B",
+              "rider_number": 12,
+              "helmet": "blue"
+            },
+            {
+              "gate": "C",
+              "rider_number": 1,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "D",
+              "rider_number": 9,
+              "helmet": "red"
+            }
+          ]
+        },
+        {
+          "heat": 12,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 15,
+              "helmet": "blue"
+            },
+            {
+              "gate": "B",
+              "rider_number": 2,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "C",
+              "rider_number": 11,
+              "helmet": "red"
+            },
+            {
+              "gate": "D",
+              "rider_number": 7,
+              "helmet": "white"
+            }
+          ]
+        },
+        {
+          "heat": 13,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": 5,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "B",
+              "rider_number": 10,
+              "helmet": "blue"
+            },
+            {
+              "gate": "C",
+              "rider_number": 3,
+              "helmet": "white"
+            },
+            {
+              "gate": "D",
+              "rider_number": 13,
+              "helmet": "red"
+            }
+          ]
+        },
+        {
+          "heat": 14,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": null,
+              "helmet": "red"
+            },
+            {
+              "gate": "B",
+              "rider_number": null,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "C",
+              "rider_number": null,
+              "helmet": "blue"
+            },
+            {
+              "gate": "D",
+              "rider_number": null,
+              "helmet": "white"
+            }
+          ]
+        },
+        {
+          "heat": 15,
+          "gates": [
+            {
+              "gate": "A",
+              "rider_number": null,
+              "helmet": "yellow"
+            },
+            {
+              "gate": "B",
+              "rider_number": null,
+              "helmet": "red"
+            },
+            {
+              "gate": "C",
+              "rider_number": null,
+              "helmet": "white"
+            },
+            {
+              "gate": "D",
+              "rider_number": null,
+              "helmet": "blue"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "notes": [
+    "Numbers are scheduled slots, not fixed riders after substitutions.",
+    "Heats 14-15 require legal nominations; null is intentional.",
+    "Choosing/losing/drawing gates, substitutions, restarts and staffing must be validated separately.",
+    "2027 rules are not confirmed by this fixture."
+  ],
+  "verification": {
+    "numeric_and_helmet_rows_compared_across_six_regulations": true,
+    "pgee_2026_set1_visually_checked": true,
+    "unique_riders_and_two_teams_per_scheduled_heat_checked": true,
+    "scheduled_start_counts_checked": true
+  }
+}

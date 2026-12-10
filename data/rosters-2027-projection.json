@@ -1,0 +1,167 @@
+{
+  "id": "2027-pobandzie-projection-v1",
+  "title": "Składy 2027 według prognozy PoBandzie zaakceptowanej przez użytkownika",
+  "sourceTitle": "Żużel. Oto składy PGE Ekstraligi 2027! Coraz mniej niewiadomych! — PoBandzie, Norbert Obwiosło",
+  "sourceDate": "2026-08-02",
+  "retrieved": "2026-10-20",
+  "sourceKind": "user_supplied_secondary_projection",
+  "sourceAttachmentId": "4775618e-d863-4ac9-a920-e9489fa8b46d",
+  "decisionDate": "2026-10-20",
+  "ruleBasis": "Rules2026 with age in career year 2027; not an official 2027 rule audit",
+  "leagueDecisions": [
+    {
+      "clubId": "polonia-bydgoszcz",
+      "league": 0,
+      "reason": "Awans Bydgoszczy przyjęty jako założenie artykułu i świata gry."
+    },
+    {
+      "clubId": "wlokniarz-czestochowa",
+      "league": 1,
+      "reason": "Przesunięcie Częstochowy do M2E jest dopełnieniem ośmiozespołowej prognozy PGEE; to założenie gry, nie potwierdzenie wyniku 2026."
+    }
+  ],
+  "clubs": [
+    {
+      "clubId": "ks-torun",
+      "primary": [
+        "patryk-dudek",
+        "robert-lambert",
+        "mathias-pollestad",
+        "mikkel-michelsen",
+        "emil-sajfutdinow",
+        "mikolaj-duchlinski",
+        "antoni-kawczynski"
+      ],
+      "reserves": [],
+      "decisions": [
+        "Pollestad zastępuje Bloedorna na U24 zgodnie z prognozą; juniorzy pozostają bez zmian."
+      ]
+    },
+    {
+      "clubId": "motor-lublin",
+      "primary": [
+        "kacper-woryna",
+        "mateusz-cierniak",
+        "martin-vaculik",
+        "sven-cerjak",
+        "bartosz-zmarzlik",
+        "bartosz-banbor",
+        "adam-bednar"
+      ],
+      "reserves": [],
+      "decisions": [
+        "Wybrano Cerjaka zamiast pustego miejsca U24; Cierniak w 2027 jest seniorem powyżej U24.",
+        "Lindgren przechodzi do GKM-u, a Bednar do formacji juniorskiej Motoru."
+      ]
+    },
+    {
+      "clubId": "sparta-wroclaw",
+      "primary": [
+        "artiom-laguta",
+        "daniel-bewley",
+        "brady-kurtz",
+        "francis-gusts",
+        "maciej-janowski",
+        "pawel-sitek",
+        "pzm-harendarczyk-krzysztof"
+      ],
+      "reserves": [
+        "mikkel-andersen"
+      ],
+      "decisions": [
+        "Gusts jest podstawowym U24; Andersen pozostaje rezerwowym U24/juniorem, a nie wolnym zawodnikiem.",
+        "Sitek i Harendarczyk zajmują miejsca juniorskie. Łaguta, Bewley, Kurtz i Janowski pozostają w Sparcie.",
+        "Kowalski wychodzi z kadry Sparty; odrzucony wariant nie blokuje go na rynku."
+      ]
+    },
+    {
+      "clubId": "gkm-grudziadz",
+      "primary": [
+        "michael-jepsen-jensen",
+        "maksym-drabik",
+        "kacper-lobodzinski",
+        "fredrik-lindgren",
+        "wadim-tarasienko",
+        "kevin-malkiewicz",
+        "beau-bailey"
+      ],
+      "reserves": [],
+      "decisions": [
+        "Z kandydatów Tungate/Lindgren/Lidsey wybrano Lindgrena.",
+        "Kacper Łobodziński wypełnia nienazwane miejsce U24 jako rozsądne założenie gry; artykuł nie podaje tego nazwiska.",
+        "Łobodziński wraca z krakowskiego przydziału bazowego 2026; jego historyczne wyniki pozostają przypisane do właściwego klubu."
+      ]
+    },
+    {
+      "clubId": "falubaz-zielona-gora",
+      "primary": [
+        "dominik-kubera",
+        "damian-ratajczak",
+        "andrei-lebedev",
+        "tobiasz-musielak",
+        "leon-madsen",
+        "william-cairns",
+        "pzm-witrykus-kacper"
+      ],
+      "reserves": [],
+      "decisions": [
+        "Wybrano Cairnsa i Witrykusa. Mania pozostaje w Lesznie, więc nie jest jednocześnie zawodnikiem Falubazu.",
+        "Musielak jest seniorem z rocznika 1993, nie młodszym Tobiaszem Jakubem Musielakiem z Piły."
+      ]
+    },
+    {
+      "clubId": "stal-gorzow",
+      "primary": [
+        "przemyslaw-pawlicki",
+        "pawel-przedpelski",
+        "jack-holder",
+        "anders-thomsen",
+        "hubert-jablonski",
+        "oskar-paluch",
+        "nagel-christiansen"
+      ],
+      "reserves": [],
+      "decisions": [
+        "Hubert Jabłoński, rzeczywisty U21/U24 bazowej kadry Gorzowa, wypełnia miejsce opisane jako kevlar; artykuł go nie wskazuje.",
+        "Paluch i Villads Nagel są juniorami; Pollestad i Bednar przechodzą do klubów wskazanych w pozostałych prognozach."
+      ]
+    },
+    {
+      "clubId": "unia-leszno",
+      "primary": [
+        "piotr-pawlicki-jr",
+        "grzegorz-zengota",
+        "janusz-kolodziej",
+        "ben-cook",
+        "keynan-rew",
+        "nazar-parnicki",
+        "kacper-mania"
+      ],
+      "reserves": [
+        "emil-konieczny"
+      ],
+      "decisions": [
+        "Nie zakładamy emerytury Kołodzieja: pozostaje w składzie zamiast wariantu z Kowalskim.",
+        "Mania pozostaje w Lesznie, a Konieczny jest krajowym juniorem rezerwowym."
+      ]
+    },
+    {
+      "clubId": "polonia-bydgoszcz",
+      "primary": [
+        "szymon-wozniak",
+        "wiktor-przyjemski",
+        "ryan-douglas",
+        "krzysztof-buczkowski",
+        "max-fricke",
+        "maksymilian-pawelczak",
+        "bastian-pedersen"
+      ],
+      "reserves": [],
+      "decisions": [
+        "Bydgoszcz startuje w PGEE w ramach przyjętej prognozy awansu.",
+        "Bastian Pedersen, duński U21 z puli 2026, wypełnia nienazwane miejsce skandynawskiego juniora. To wybór gry, nie nazwisko ujawnione przez artykuł."
+      ]
+    }
+  ],
+  "sourceSha256": "ca6e01dbfb2780c8d052d322496ba989036a16b9f93020ed16e2e03e56c932fb"
+}

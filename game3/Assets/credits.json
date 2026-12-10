@@ -1,0 +1,30 @@
+{
+  "title": "Local runtime material assets for Speedway Manager 2",
+  "retrieved": "2026-11-05",
+  "license": "CC0-1.0",
+  "licenseUrl": "https://polyhaven.com/license",
+  "authors": "Poly Haven contributors",
+  "assets": [
+    {
+      "path": "game2/Assets/aggregate-albedo.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_diff_1k.jpg",
+      "sha256": "bc1624594ce807f04eaa023f6f9df93ffefd20904570cd46ca302b954ef80eec"
+    },
+    {
+      "path": "game2/Assets/aggregate-normal.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_nor_gl_1k.jpg",
+      "sha256": "7ccb08525d46520a6d00262f4f73483b3569cc6cbc2908da069f033290d1c2f8"
+    },
+    {
+      "path": "game2/Assets/aggregate-roughness.jpg",
+      "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravelly_sand/gravelly_sand_rough_1k.jpg",
+      "sha256": "57188f62c17950f96a5f2b8ce11bc9776e2b5bff8eff5c903402d89553ba3654"
+    },
+    {
+      "path": "game2/Assets/daylight.hdr",
+      "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/1k/kloofendal_48d_partly_cloudy_1k.hdr",
+      "sha256": "9e3eed1aa093289753af3c1765d98cf5b246cdbbc1d4c15769142bac491e7563"
+    }
+  ],
+  "notes": "HDR: removed unsupported GAMMA and PRIMARIES header lines, without changing RGBE pixel data. Materials are visual references, not measured compositions of Polish tracks. Sponsor SVG icons and model geometry are independently authored."
+}

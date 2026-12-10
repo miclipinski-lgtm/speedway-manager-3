@@ -1,0 +1,11 @@
+/work/
+/outputs/
+**/.godot/
+**/bin/
+**/obj/
+.vs/
+*.user
+*.lnk
+*.old
+*.bak
+career-*.json
