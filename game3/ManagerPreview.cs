@@ -84,7 +84,9 @@ public partial class Main
         popup=GetChildren().OfType<Window>().Last();
         popup.FindChildren("*","Button",true,false).OfType<Button>().Single(b=>b.Text=="Zatwierdź nominacje").EmitSignal(Button.SignalName.Pressed);
         if(!session.Preview(14).Any(g=>g.OriginalNumber==1&&g.Number==2))throw new Exception("Zatwierdzenie nominacji skasowało RT.");
-        ShowMatch();StartRace(false);running=false;
+        ShowMatch();StartRace(false);
+        if(view!.MaintenanceActive)view.SkipMaintenance();
+        running=false;
         if(session.Race!.Bikes.All(b=>b.Starter.Number!=2)||session.Race.Bikes.Any(b=>b.Starter.Number==1))throw new Exception("Wyścig nie użył wybranej RT.");
         session.SkipHeat();SettleHeat();ShowHeatResult();
         if(GetChildren().OfType<Window>().All(w=>w.Title!="Wynik biegu 14"))throw new Exception("Brak planszy wyniku XIV biegu.");
@@ -104,7 +106,9 @@ public partial class Main
         managerReserveKind=ReserveKind.Replacing;ShowManagerChanges();
         var popup=GetChildren().OfType<Window>().Last();popup.FindChildren("*","Button",true,false).OfType<Button>().First(b=>b.Text.StartsWith("ZZ · #")).EmitSignal(Button.SignalName.Pressed);
         int chosen=session.Changes.Single(c=>c.Heat==session.Heat&&c.OriginalNumber==nominal).RiderNumber;
-        ShowMatch();StartRace(false);running=false;
+        ShowMatch();StartRace(false);
+        if(view!.MaintenanceActive)view.SkipMaintenance();
+        running=false;
         if(session.Race!.Bikes.All(b=>b.Starter.Number!=chosen)||session.Race.Bikes.Any(b=>b.Starter.Number==nominal))throw new Exception("Wyścig nie użył wybranego ZZ.");
         session.SkipHeat();career.Checkpoint(session);
         while(!session.Preview(session.Heat).Any(g=>g.OriginalNumber==nominal)){session.SkipHeat();career.Checkpoint(session);}

@@ -47,6 +47,7 @@ try {
     $env:PATH = "$env:DOTNET_ROOT;$oldPath"
     Run-Godot @('--headless','--path',$game.FullName,'--script',"$PSScriptRoot/credits.gd",'--',"$stage/Godot-LICENSE.txt")
     Run-Godot @('--headless','--path',$game.FullName,'--quit-after','6','--','--career')
+    Run-Godot @('--headless','--path',$game.FullName,'--','--manager-smoke')
     # Only game assets and redistributables are added to the archive.
     $tempZip = "$stage/windows.zip"
     & tar.exe -a -cf $tempZip -C $stage.FullName Graj.cmd game3 Godot dotnet Godot-LICENSE.txt
