@@ -1,4 +1,4 @@
-param([Parameter(Mandatory)][ValidatePattern('^v\d+\.\d+\.\d+$')][string]$Tag)
+param([Parameter(Mandatory)][ValidatePattern('^v\d+\.\d+\.\d+$')][string]$Tag, [switch]$UseExistingPackage)
 $ErrorActionPreference = 'Stop'
 function Checked($program, [string[]]$arguments) {
     & $program @arguments
@@ -21,10 +21,12 @@ try {
     if ($priorTag -and (Checked git @('rev-list','-n','1',$Tag)) -ne $commit) {
         throw 'This tag already identifies a different commit.'
     }
-    & "$PSScriptRoot/Build-Windows.ps1"
+    if (!$UseExistingPackage) { & "$PSScriptRoot/Build-Windows.ps1" }
+    if (!(Test-Path "outputs/Speedway-Manager-3-Windows-x64.zip" -PathType Leaf)) { throw "Windows ZIP missing" }
     Checked gh @('auth','setup-git','--hostname','github.com')
     if (!$origin) {
-        Checked gh @('repo','create',$slug,'--public','--source','.','--remote','origin','--description','Speedway Manager 3 - polski symulator klubu zuzlowego')
+        Checked gh @('repo','create',$slug,'--public','--description','Speedway Manager 3 - polski symulator klubu zuzlowego')
+        Checked git @('remote','add','origin',"$url.git")
     }
     Checked git @('push','-u','origin','main')
     if (!$priorTag) { Checked git @('tag',$Tag,$commit) }
