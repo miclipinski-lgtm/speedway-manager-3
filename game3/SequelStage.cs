@@ -45,7 +45,7 @@ public partial class Main
 
         var navigation=StageRow(LayoutPreset.TopRight,-25,24);
         navigation.GrowHorizontal=GrowDirection.Begin;
-        navigation.AddChild(StageButton("Klub",ShowCareer));
+        navigation.AddChild(StageButton("Kariera / mój klub",ShowCareer));
         navigation.AddChild(StageButton("Sterowanie",ShowControlHelp));
         navigation.AddChild(StageButton("Kamera   F",()=>view?.CycleCamera()));
         pauseButton=StageButton("Pauza",ToggleRacePause);

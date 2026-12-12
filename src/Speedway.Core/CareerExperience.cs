@@ -36,7 +36,7 @@ public sealed partial class Career
             if(laps>0)LearnTrack(p.Rider.Id,p.RegisteredClubId!,ClubVenues.Track(p.RegisteredClubId!,State.Seed),laps,.65,"Estymacja gry 2026-10-21: połowa startów 2026 na torze klubu rejestracji, 4 okrążenia/start; brak historycznej telemetrii torowej");
         }
     }
-    Lineup TrackLineup(Lineup lineup,string trackId,TrackState track)=>lineup with {Entries=lineup.Entries.Select(e=>e with {Rider=e.Rider with {TrackKnowledge=TrackKnowledge(e.Rider.Id,trackId,track)}}).ToArray()};
+    Lineup TrackLineup(Lineup lineup,string trackId,TrackState track)=>lineup with {Entries=lineup.Entries.Select(e=>e with {Rider=e.Rider with {TrackKnowledge=TrackKnowledge(e.Rider.Id,trackId,track),Style=StyleAt(e.Rider.Id,trackId,lineup.Home)}}).ToArray()};
     void SettleTrackVisits(CareerFixture fixture,MatchSession match)
     {
         var settled=State.TrackVisits.Where(x=>x.FixtureId==fixture.Id).Select(x=>(x.Heat,x.RiderId)).ToHashSet();

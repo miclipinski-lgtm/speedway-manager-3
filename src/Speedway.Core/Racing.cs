@@ -105,7 +105,12 @@ public sealed partial class RaceSimulation
     {
         double radius=Track.LocalRadius(distance,lane);
         double lateral=Math.Min(1.42*Track.Grip(distance,lane)+Track.LocalBank(distance,lane),Math.Tan(MaxLean)*.87);
-        return Math.Sqrt(9.81*radius*lateral)*(.93+bike.Starter.Rider.DistanceSkill*.0012)*(.98+.025*bike.SurfaceFamiliarity);
+        double style=1;
+        if(bike.Starter.Rider.Style is {} traits){
+            var surface=Track.Sample(distance,lane);
+            style=traits.Multiplier(lane/Track.WidthAt(distance),surface.Moisture,surface.Compaction);
+        }
+        return style*Math.Sqrt(9.81*radius*lateral)*(.93+bike.Starter.Rider.DistanceSkill*.0012)*(.98+.025*bike.SurfaceFamiliarity);
     }
     public void Step(string? controlledId=null,RiderControl? control=null)
     {

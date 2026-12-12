@@ -24,7 +24,7 @@ public partial class Main
         if(OS.GetCmdlineUserArgs().Contains("--manager-smoke")||OS.GetCmdlineUserArgs().Contains("--capture-manager"))
         {savePath=System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"),"../work/manager-preview.json"));return;}
         if(System.IO.File.Exists(savePath))
-        {try{career=new(CareerFiles.Load(savePath));career.InitializeExperience(world);career.InitializeReplacementSi(world);}catch(Exception e){loadError=e.Message;}}
+        {try{career=new(CareerFiles.Load(savePath));career.InitializeExperience(world);career.InitializeReplacementSi(world);RestoreHistory();}catch(Exception e){loadError=e.Message;}}
     }
     void SaveCareer()
     {if(career is not null)CareerFiles.Save(career.State,savePath);}
@@ -70,7 +70,7 @@ public partial class Main
         {
             next.AddChild(Text($"{fixture.Round}. kolejka · {fixture.Stage}",12,Accent));
             next.AddChild(Text(career.Club(fixture.HomeId).Name+"  —  "+career.Club(fixture.AwayId).Name,21));
-            var actions=Buttons(next);actions.AddChild(ActionButton("Ustal skład",ShowCareerSquad));actions.AddChild(ActionButton("Zgłoś ZZ / ranking SI",ShowReplacementRegistration));actions.AddChild(ActionButton("Przejdź do meczu",OpenManagerMatch,true));
+            var actions=Buttons(next);actions.AddChild(ActionButton("Ustal skład",ShowLineupEditor));actions.AddChild(ActionButton("Zgłoś ZZ / ranking SI",ShowReplacementRegistration));actions.AddChild(ActionButton("Przejdź do meczu",OpenManagerMatch,true));
             if(fixture.HomeId==career.Player.Id)actions.AddChild(ActionButton("Przygotuj tor przed meczem",ShowBetweenMatchTrack));
         }
         else
@@ -86,10 +86,20 @@ public partial class Main
     {try{_=career!.LineupFor("player",true);return "Skład spełnia wymagania wariantu gry";}catch{return "Uzupełnij juniorów / krajowych / U24";}}
     void ManagerNav()
     {
-        var nav=Buttons(content);nav.AddChild(ActionButton("Klub",ShowCareer,managerPage==0));nav.AddChild(ActionButton("Kadra i statystyki",ShowCareerSquad,managerPage==1));
+        var nav=Buttons(content);nav.AddChild(ActionButton("Panel klubu",ShowCareer,managerPage==0));nav.AddChild(ActionButton("Kadra i statystyki",ShowCareerSquad,managerPage==1));
         nav.AddChild(ActionButton("Transfery",ShowCareerMarket,managerPage==2));nav.AddChild(ActionButton("Terminarz / tabele",ShowCareerFixtures,managerPage==3));nav.AddChild(ActionButton("Finanse",ShowCareerFinance,managerPage==4));
         nav.AddChild(ActionButton("Statystyki ligi",ShowLeagueStatistics,managerPage==5));
         nav.AddChild(ActionButton("Play-off",ShowPlayoffPlan,managerPage==6));
+        nav.AddChild(ActionButton("Zawodnicy",AllRiders));
+        if(managerPage!=0 && career is {State.Started:true} c){
+            var route=Buttons(content);
+            route.AddChild(ActionButton("← Wróć do klubu",ShowCareer));
+            if(c.State.ActiveFixtureId!=null)route.AddChild(ActionButton("Wznów mecz →",OpenManagerMatch,true));
+            else if(c.NextPlayerFixture is {} f){
+                route.AddChild(ActionButton("Przejdź do meczu →",OpenManagerMatch,true));
+                route.AddChild(Text($"{f.Round}. kolejka   •   "+c.Club(f.HomeId).Name+" – "+c.Club(f.AwayId).Name,13,Muted));
+            }else route.AddChild(ActionButton("Rozliczenie kolejki →",ShowCareer,true));
+        }
     }
     void ConfirmNewCareer()
     {
@@ -201,7 +211,8 @@ public partial class Main
             TableRow(table,[p.Rider.Name,Role(p.Rider)+(p.AcademyClubId=="player"?" / wych.":""),$"{s.Matches}",$"{s.Starts}",$"{s.Points}+{s.Bonuses}",$"{s.Average:0.000}",$"{s.HomeAverage:0.000}",$"{s.AwayAverage:0.000}",$"{career.EnginesFor(p.Rider.Id).Count()} / {career.RaceEngine(p.Rider.Id)?.Condition:0}%",injury>0?$"{injury} meczów przerwy":"Zdrowy"],p.Rider.Id);
         }
         var row=Buttons(content);row.AddChild(ActionButton("Profil i forma",()=>{var item=table.GetSelected()??throw new InvalidOperationException("Wybierz zawodnika.");ShowRiderProfile((string)item.GetMetadata(0));}));
-        row.AddChild(ActionButton("Edytuj skład na mecz",ShowLineupEditor,true));row.AddChild(ActionButton("Szukaj wzmocnień",ShowCareerMarket));
+        table.ItemActivated+=()=>ShowRiderProfile((string)table.GetSelected().GetMetadata(0));
+        if(career.State.ActiveFixtureId is null)row.AddChild(ActionButton("Edytuj skład na mecz",ShowLineupEditor,true));row.AddChild(ActionButton("Szukaj wzmocnień",ShowCareerMarket));
         if(career.State.ActiveFixtureId is null&&career.NextPlayerFixture is not null)row.AddChild(ActionButton("Zastępstwo zawodnika / ZZ",ShowReplacementRegistration));
         var development=Buttons(content);development.AddChild(ActionButton("Treningi i silniki",()=>ShowCareerDevelopment(table.GetSelected() is {} item?(string)item.GetMetadata(0):null),true));
         development.AddChild(ActionButton("Szkółka / junior za 50 000 zł",()=>{var rider=career.PromoteAcademy();SaveCareer();ShowCareerSquad();Notice("Do kadry dołączył fikcyjny wychowanek: "+rider.Name+". Szkolenie: 50 tys. zł. Kontrakt: 500 zł za start, bez podpisu i punktowego.");}));
@@ -211,8 +222,8 @@ public partial class Main
     {
         var p=career!.Profile(id);var r=p.Rider;var s=career.Stats(id);var q=career.State.Contracts.FirstOrDefault(x=>x.RiderId==id)?.Quote??career.Quote(id);
         var gain=career.Development(id);
-        var home=career.Experience(id,career.Player.Id);string experience=$"Tor domowy: {home?.Laps??0:0.0} okrążeń doświadczenia · znajomość warunków {career.TrackKnowledge(id,career.Player.Id,career.HomeTrackState()):P0}.\n";
-        Notice(experience+$"{r.Name} · {r.Age(career.State.Year)} lat · {Role(r)}\nSiła {r.Ability:0.00}/100, start {r.StartSkill:0.00}, dystans {r.DistanceSkill:0.00} (estymacje, nie dane GuruStats).\nRozwój z treningów: +{gain.Ability:0.00} siła / +{gain.Start:0.00} start / +{gain.Distance:0.00} dystans.\nSilniki w sezonie: {career.EnginesFor(id).Count()} · stan wybranego {career.RaceEngine(id)?.Condition:0}%.\n\nBaza KSM: {p.HistoricalKsm?.ToString("0.00")??"brak"} · {p.HistoricalBasis}\nKariera: {s.Matches} meczów, {s.Starts} biegów, {s.Points}+{s.Bonuses} pkt, {s.Wins} zwycięstw.\nŚrednia {s.Average:0.000} · KSM kariery {(s.Starts>0?(4*s.Average).ToString("0.00"):"brak")}\nOstatnie mecze: {s.LastPoints}\n\nPodpis {Money(q.Signing)} / 4 raty · punktowe {Money(q.PerPoint)} (także bonusy) · za start {Money(q.PerStart)}.\nSzkółka: {(p.AcademyClubId is null?"brak ustalenia":career.Club(p.AcademyClubId).Name)} · {p.AcademyEvidence}.\n\nRejestr 2026: {p.RegisteredClub} · {p.SourceDate}.\nFMN {r.Federation}; kraj scenariusza {r.Nationality} jest założeniem obywatelstwa.\n{p.SourceUrl}");
+        var home=career.Experience(id,career.Player.Id);string experience=$"Tor Twojego klubu: {home?.Laps??0:0.0} okrążeń doświadczenia · znajomość warunków {career.TrackKnowledge(id,career.Player.Id,career.HomeTrackState()):P0}.\n";
+        HistoryPanel(id,experience+$"{r.Name} · {r.Age(career.State.Year)} lat · {Role(r)}\nSiła {r.Ability:0.00}/100, start {r.StartSkill:0.00}, dystans {r.DistanceSkill:0.00} (estymacje, nie dane GuruStats).\nRozwój z treningów: +{gain.Ability:0.00} siła / +{gain.Start:0.00} start / +{gain.Distance:0.00} dystans.\nSilniki w sezonie: {career.EnginesFor(id).Count()} · stan wybranego {career.RaceEngine(id)?.Condition:0}%.\n\nBaza KSM: {p.HistoricalKsm?.ToString("0.00")??"brak"} · {p.HistoricalBasis}\nKariera: {s.Matches} meczów, {s.Starts} biegów, {s.Points}+{s.Bonuses} pkt, {s.Wins} zwycięstw.\nŚrednia {s.Average:0.000} · KSM kariery {(s.Starts>0?(4*s.Average).ToString("0.00"):"brak")}\nOstatnie mecze: {s.LastPoints}\n\nPodpis {Money(q.Signing)} / 4 raty · punktowe {Money(q.PerPoint)} (także bonusy) · za start {Money(q.PerStart)}.\nSzkółka: {(p.AcademyClubId is null?"brak ustalenia":career.Club(p.AcademyClubId).Name)} · {p.AcademyEvidence}.\n\nRejestr 2026: {p.RegisteredClub} · {p.SourceDate}.\nFMN {r.Federation}; kraj scenariusza {r.Nationality} jest założeniem obywatelstwa.\n{p.SourceUrl}");
     }
     void ShowLineupEditor()
     {
@@ -228,6 +239,12 @@ public partial class Main
             foreach(var p in riders)o.AddItem(p.Rider.Name+" · "+Role(p.Rider)+" · "+p.Rider.Nationality+(p.Rider.Id==career.State.PlayerReplacementRiderId?" · ZZ":career.IsInjured(p.Rider.Id)?" · kontuzja":""));
             if(i<selected.Length)o.Select(Array.FindIndex(riders,x=>x.Rider.Id==selected[i])+1);options.Add(o);
         }
-        box.AddChild(ActionButton("Sprawdź i zapisz skład",()=>{var ids=options.Select((o,i)=>(o,i)).Where(x=>x.o.Selected>0||x.i<7).Select(x=>x.o.Selected<=0?throw new InvalidOperationException("Uzupełnij podstawową siódemkę."):riders[x.o.Selected-1].Rider.Id).ToArray();career.SetLineup(ids);SaveCareer();popup.QueueFree();ShowCareerSquad();},true));popup.PopupCentered();
+        void Confirm(bool play){var ids=options.Select((o,i)=>(o,i)).Where(x=>x.o.Selected>0||x.i<7).Select(x=>x.o.Selected<=0?throw new InvalidOperationException("Uzupełnij podstawową siódemkę."):riders[x.o.Selected-1].Rider.Id).ToArray();career.SetLineup(ids);SaveCareer();popup.QueueFree();if(play)OpenManagerMatch();else ShowCareer();}
+        ManagerText(box,"Po zapisaniu możesz od razu przejść do programu meczu albo wrócić do panelu klubu.",14,Accent);
+        var exits=Buttons(box);
+        exits.AddChild(ActionButton("Anuluj",popup.QueueFree));
+        exits.AddChild(ActionButton("Zapisz i wróć do klubu",()=>Confirm(false)));
+        if(career.NextPlayerFixture!=null)exits.AddChild(ActionButton("Zapisz i przejdź do meczu →",()=>Confirm(true),true));
+        popup.PopupCentered();
     }
 }

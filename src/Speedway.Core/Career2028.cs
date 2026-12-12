@@ -55,7 +55,7 @@ public sealed partial class Career
                 "player" or "unia-leszno"=>League.M2e,"wlokniarz-czestochowa"=>League.Pgee,
                 _ when c.Id==relegated=>League.Klz,_=>c.League}}).ToList()
         };
-        var market=new Career(next);
+        var market=new Career(next);market.ArchiveSeason(this);
         next.Incomes.Add(new("media-2028","Prawa TV i sponsor tytularny ligi • scenariusz 2028",1_100_000));
         next.Incomes.Add(new("promotion-2028","Umowa sponsora klubu po awansie • scenariusz",2_500_000));
         var released=new List<Rider>();

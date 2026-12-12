@@ -88,6 +88,11 @@ public partial class Main : Control
             if(OS.GetCmdlineUserArgs().Contains("--manager-smoke"))RunManagerUiSmoke();
             if(OS.GetCmdlineUserArgs().Contains("--camera-checks"))RunCameraChecks();
             if(OS.GetCmdlineUserArgs().Contains("--season-ui-checks"))RunSeasonUiChecks();
+            if(capturePath!=null && career!=null && OS.GetCmdlineUserArgs().Contains("--capture-squad"))ShowCareerSquad();
+            if(capturePath!=null && career!=null && OS.GetCmdlineUserArgs().Contains("--capture-profile")){
+                ShowCareerSquad();ShowRiderProfile(career.Squad("player").OrderByDescending(x=>x.Rider.Ability).First().Rider.Id);
+                GD.Print("Previous seasons ",career.State.History.Count);
+            }
             if(OS.GetCmdlineUserArgs().Contains("--capture-league-stats"))ShowLeagueStatistics();
             if(OS.GetCmdlineUserArgs().Contains("--capture-playoff"))ShowPlayoffPlan();
             if(OS.GetCmdlineUserArgs().Contains("--instrument-checks"))RunInstrumentChecks();
@@ -151,7 +156,7 @@ public partial class Main : Control
         AddRaceInstruments(sidebar);
         var spacer=new Control {SizeFlagsVertical=SizeFlags.ExpandFill};sidebar.AddChild(spacer);
         sidebar.AddChild(Text("GOTÓWKA W TYM TRYBIE",12,Muted));cashLabel=Text("",24,Accent);sidebar.AddChild(cashLabel);
-        sidebar.AddChild(Text("Statystyki: 2025–2026\nPrzepisy bazowe: 2026\nKariera / zapis lokalny\nŻużelek 3.2",13,Muted));
+        sidebar.AddChild(Text("Statystyki: 2025–2026\nPrzepisy bazowe: 2026\nKariera / zapis lokalny\nŻużelek 3.3",13,Muted));
         content=new VBoxContainer {SizeFlagsHorizontal=SizeFlags.ExpandFill};content.AddThemeConstantOverride("separation",16);shell.AddChild(content);UpdateStats();
     }
     void Clear(int page)

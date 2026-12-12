@@ -16,6 +16,18 @@ void Check(string name,Action run)
 }
 void Assert(bool condition,string message="Warunek niespełniony") {if(!condition)throw new Exception(message);}
 var teams=DemoTeams.Create();
+Check("Riding styles: line, surface, venue and cap",()=>{
+    var a=RidingStyle.For("first");
+    Assert(a==RidingStyle.For("first")&&a!=RidingStyle.For("second"));
+    Assert(a.Multiplier(.2,.6,.4)==1);
+    Assert(a.Multiplier(.9,.6,.4)>1 && a.Multiplier(.2,.1,.4)>1 && a.Multiplier(.2,.6,.95)>1);
+    Assert(new RidingStyle(1,1,1,.008).Multiplier(1,0,1)==1.024);
+    var c=new Career(new CareerState());
+    var before=c.StyleAt("first","track",true);
+    c.State.TrackExperiences.Add(new("first","track",100,.5,[]));
+    Assert(c.StyleAt("first","track",true).Outside>before.Outside);
+    Assert(c.StyleAt("first","other",true)==before);
+});
 Check("Legalne pełne składy KLŻ",()=>Assert(Rules2026.Validate(teams.Home).Count==0&&Rules2026.Validate(teams.Away).Count==0));
 Check("Wiek rocznikowy w karierze 2027",()=>Assert(teams.Home.At(13).Age(2027)==23));
 Check("Granica U24 2003/2002",()=>

@@ -4,15 +4,21 @@ Poprowadź własny klub żużlowy. Zbuduj skład, podpisuj kontrakty, przygotuj 
 
 ![Motocykl na torze w Speedway Manager 3](docs/wyscig.jpg)
 
-## Żużelek 3.2
+## Żużelek 3.3
 
-Rozpakuj Zuzelek-3.2-Windows-x64.zip. Uruchom **Graj.cmd**, aby kontynuować karierę, lub **Jazda-3D.cmd**, aby wejść do sparingu. Zapis ze Speedway Manager 3 pozostaje w %APPDATA%/SM3. **M** wycisza dźwięk podczas jazdy.
+**Kariera / mój klub → Kadra i statystyki → Edytuj skład na mecz → Zapisz i przejdź do meczu** prowadzi bezpośrednio do spotkania. W trakcie spotkania wybierz **Wznów mecz**.
+
+W zakładce **Zawodnicy** wyszukaj nazwisko lub klub i otwórz profil. Wybierz tor, żeby porównać atuty w łukach. Specjalizacje są symulowane. Historia odróżnia dane z bazy i wyniki Twojej kariery. Dla wcześniejszych zapisów z 2028 zachowaj archiwum sezonu 2027 w folderze SM3.
+
+[Plan gry ze znajomymi i koszty dla 6 osób](docs/Multiplayer.md) opisuje przyszły tryb sieciowy.
+
+Rozpakuj Zuzelek-3.3-Windows-x64.zip. Uruchom **Graj.cmd**, aby kontynuować karierę, lub **Jazda-3D.cmd**, aby wejść do sparingu. Zapis ze Speedway Manager 3 pozostaje w %APPDATA%/SM3. **M** wycisza dźwięk podczas jazdy.
 
 W tej wersji motocykl ma odsłoniętą ramę, krótkie siodło i oddzielny błotnik. Silnik łączy pięć zestawów próbek z symulacją pracy wydechu, sprzęgła i napędu. Materiał dźwiękowy pochodzi z [nagrania kyles na licencji CC0](https://freesound.org/people/kyles/sounds/450020/).
 
 ## Jak zagrać na Windows x64
 
-W wersji 3.2 rozpakuj całą paczkę. **Jazda-3D.cmd** otwiera padok i sparing. Wybierz **Pojedź samodzielnie** albo **Oglądaj bieg**. **Graj.cmd** wczytuje klub i karierę. Przed pierwszym wyścigiem możesz obejrzeć motocykl z bliska, obracając widok prawym przyciskiem myszy i zmieniając odległość rolką.
+W wersji 3.3 rozpakuj całą paczkę. **Jazda-3D.cmd** otwiera padok i sparing. Wybierz **Pojedź samodzielnie** albo **Oglądaj bieg**. **Graj.cmd** wczytuje klub i karierę. Przed pierwszym wyścigiem możesz obejrzeć motocykl z bliska, obracając widok prawym przyciskiem myszy i zmieniając odległość rolką.
 
 ### Wydanie 3.0
 

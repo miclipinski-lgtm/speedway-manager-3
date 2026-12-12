@@ -22,6 +22,7 @@ public record Rider(string Id, string Name, int? BirthYear, string? Nationality,
     double Ability, double StartSkill, double DistanceSkill, double TrackKnowledge = 0,
     bool Generated = false,double EnginePerformance=1)
 {
+    public RidingStyle? Style {get;init;}
     public int? Age(int year) => BirthYear is int birth ? year - birth : null;
     public bool IsDomestic(string country) => Nationality == country && Federation == FederationFor(country);
     public static string FederationFor(string country) => country switch

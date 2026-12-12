@@ -152,7 +152,7 @@ internal sealed class RacingKit
         turn=Mathf.Lerp(turn,corner,response);
         tuck=Mathf.Lerp(tuck,Mathf.Clamp(speed/26f+drive*.26f,0,1)*(1-turn*.82f),response);
         float skid=Mathf.Clamp((float)Math.Abs(bike?.SlipAngle??0),0,.7f);
-        float pitch=.68f+tuck*.34f-turn*.17f+drive*.055f+style*.05f-.085f*skid;
+        float pitch=.61f+tuck*.285f-turn*.144f+drive*.055f+style*.05f-.085f*skid;
         var hips=new Vector3(-turn*(.073f+style*.023f)-.025f*skid,.915f+.018f*turn,.197f-.052f*drive+.05f*tuck+.019f*style);
         torso.Rotation=new(-pitch,.13f*turn,-lean*.48f);
         torso.Position=hips+torso.Basis*new Vector3(0,.153f,0);

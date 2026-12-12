@@ -45,6 +45,7 @@ public sealed class CareerState
     public Dictionary<string,string> EngineSelection {get;set;}=[];
     public Dictionary<string,Dictionary<string,string>> FixtureEngines {get;set;}=[];
     public List<EngineUse> EngineUses {get;set;}=[];
+    public List<SeasonLine> History {get;set;}=[];
     public List<TrackExperience> TrackExperiences {get;set;}=[];
     public List<TrackVisit> TrackVisits {get;set;}=[];
     public List<CareerInjury> RiderInjuries {get;set;}=[];

@@ -1,4 +1,4 @@
-﻿param([switch]$Preview)
+param([switch]$Preview)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $engine = Join-Path $root 'work/Godot'
@@ -18,7 +18,7 @@ $stage = New-Item -ItemType Directory "$root/work/package-$([guid]::NewGuid())"
 $game = New-Item -ItemType Directory "$stage/game3"
 $profile = New-Item -ItemType Directory "$stage/test-profile"
 $archive = "$out/Speedway-Manager-3-Windows-x64.zip"
-if ($Preview) { $archive = "$out/Zuzelek-3.2-Windows-x64.zip" }
+if ($Preview) { $archive = "$out/Zuzelek-3.3-Windows-x64.zip" }
 function Run-Godot([string[]]$Arguments) {
     # The console executable waits for the engine and forwards its exit code.
     & "$stage/Godot/Godot_v4.7.2-stable_mono_win64_console.exe" @Arguments
