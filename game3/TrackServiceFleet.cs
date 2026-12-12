@@ -18,8 +18,30 @@ internal sealed class TrackServiceFleet
         track=t;world.AddChild(Root);
         for(int i=0;i<2;i++){machines[i]=Tractor(i==0?"c65c39":"d2aa48");Root.AddChild(machines[i]);}
         machines[2]=Tanker();Root.AddChild(machines[2]);
-        var drop=new StandardMaterial3D{AlbedoColor=new(.65f,.79f,.86f,.35f),Transparency=BaseMaterial3D.TransparencyEnum.Alpha,ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded};
-        spray=new CpuParticles3D{Position=new(0,.60f,3.6f),Amount=500,Lifetime=.7,LocalCoords=false,Emitting=false,EmissionShape=CpuParticles3D.EmissionShapeEnum.Box,EmissionBoxExtents=new(2.4f,.04f,.05f),Direction=new(0,-.2f,1),Spread=26,InitialVelocityMin=2,InitialVelocityMax=4,Gravity=new(0,-5,0),ScaleAmountMin=.008f,ScaleAmountMax=.016f,Mesh=new SphereMesh{Radius=1,Height=2,RadialSegments=4,Rings=2,Material=drop}};machines[2].AddChild(spray);Root.Visible=false;
+        var drop=new StandardMaterial3D{AlbedoColor=new(.77f,.88f,.95f,.56f),Transparency=BaseMaterial3D.TransparencyEnum.Alpha,ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded};
+        spray=new CpuParticles3D{Position=new(0,.57f,4.68f),Amount=1900,Lifetime=.46,LocalCoords=true,Emitting=false,EmissionShape=CpuParticles3D.EmissionShapeEnum.Box,EmissionBoxExtents=new(2.4f,.04f,.05f),Direction=new(0,-.2f,1),Spread=26,InitialVelocityMin=2,InitialVelocityMax=4,Gravity=new(0,-7.2f,0),ScaleAmountMin=.007f,ScaleAmountMax=.021f,Mesh=new SphereMesh{Radius=1,Height=2,RadialSegments=4,Rings=2,Material=drop}};machines[2].AddChild(spray);
+        spray.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+        var mist=new StandardMaterial3D{Transparency=BaseMaterial3D.TransparencyEnum.Alpha,VertexColorUseAsAlbedo=true,
+            CullMode=BaseMaterial3D.CullModeEnum.Disabled,ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded};
+        var st=new SurfaceTool();st.Begin(Mesh.PrimitiveType.Triangles);
+        for(int i=-5;i<=5;i++)
+        {
+            float x=i*.45f;
+            Geo.Tube(machines[2],new(x,.606f,4.587f),new(x,.544f,4.702f),.032f,Geo.Paint("393d42"),12);
+            for(int j=0;j<=12;j++)for(int k=0;k<=8;k++)
+            {
+                float v=j/12f,u=(k-4)*.25f;
+                st.SetColor(new Color(.79f,.88f,.94f,(1-u*u)*(.61f-.54f*v)));
+                st.AddVertex(new(x+u*(.012f+.428f*v)+.062f*x*v,.55f-.12f*v-.484f*v*v-.054f*u*u*v,4.70f+v*(1.16f+.065f*Mathf.Cos(i*4.2f))));
+                if(j==12||k==8)continue;
+                int a=(i+5)*117+j*9+k;
+                st.AddIndex(a);st.AddIndex(a+1);st.AddIndex(a+9);
+                st.AddIndex(a+1);st.AddIndex(a+10);st.AddIndex(a+9);
+            }
+        }
+        st.GenerateNormals();
+        Geo.Mesh(machines[2],st.Commit(),mist).CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+        Root.Visible=false;
     }
     Node3D Tractor(string color)
     {
@@ -98,3 +120,4 @@ internal sealed class TrackServiceFleet
         if(Progress>=1)End();
     }
 }
+

@@ -124,7 +124,7 @@ public partial class Main : Control
     }
     void Guard(Action action){try{action();UpdateStats();}catch(Exception e){Notice(e.Message);}}
     void Notice(string message)
-    {var d=new AcceptDialog {Title="Speedway Manager",DialogText=message,MinSize=new(540,180)};AddChild(d);d.Confirmed+=d.QueueFree;d.Canceled+=d.QueueFree;d.PopupCentered();}
+    {var d=new AcceptDialog {Title="Żużelek",DialogText=message,MinSize=new(540,180)};AddChild(d);d.Confirmed+=d.QueueFree;d.Canceled+=d.QueueFree;d.PopupCentered();}
     VBoxContainer Card(Control parent)
     {
         var panel=new PanelContainer {SizeFlagsHorizontal=SizeFlags.ExpandFill};
@@ -142,7 +142,7 @@ public partial class Main : Control
         var shell=new HBoxContainer();shell.AddThemeConstantOverride("separation",26);margin.AddChild(shell);
         var sidebarScroll=new ScrollContainer{CustomMinimumSize=new(244,0),HorizontalScrollMode=ScrollContainer.ScrollMode.Disabled,SizeFlagsVertical=SizeFlags.ExpandFill};shell.AddChild(sidebarScroll);
         var sidebar=new VBoxContainer {CustomMinimumSize=new(224,0),SizeFlagsHorizontal=SizeFlags.ExpandFill};sidebar.AddThemeConstantOverride("separation",10);sidebarScroll.AddChild(sidebar);
-        sidebar.AddChild(Text("SPEEDWAY 2",28,Accent));sidebar.AddChild(Text("MANAGER / 2027",19));
+        sidebar.AddChild(Text("ŻUŻELEK",28,Accent));sidebar.AddChild(Text("TWÓJ KLUB",19));
         sidebar.AddChild(Text("TWÓJ KLUB. TWOJE DECYZJE.",11,Muted));sidebar.AddChild(new HSeparator());
         sidebar.AddChild(ActionButton("01   Twój klub / kariera",ShowCareer,true));
         sidebar.AddChild(ActionButton("02   Baza historyczna",ShowMarket));
@@ -151,7 +151,7 @@ public partial class Main : Control
         AddRaceInstruments(sidebar);
         var spacer=new Control {SizeFlagsVertical=SizeFlags.ExpandFill};sidebar.AddChild(spacer);
         sidebar.AddChild(Text("GOTÓWKA W TYM TRYBIE",12,Muted));cashLabel=Text("",24,Accent);sidebar.AddChild(cashLabel);
-        sidebar.AddChild(Text("Statystyki: 2025–2026\nPrzepisy bazowe: 2026\nKariera: 2027 · zapis lokalny\n2.0 / NOWA ARENA",13,Muted));
+        sidebar.AddChild(Text("Statystyki: 2025–2026\nPrzepisy bazowe: 2026\nKariera / zapis lokalny\nŻużelek 3.2",13,Muted));
         content=new VBoxContainer {SizeFlagsHorizontal=SizeFlags.ExpandFill};content.AddThemeConstantOverride("separation",16);shell.AddChild(content);UpdateStats();
     }
     void Clear(int page)

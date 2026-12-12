@@ -1,102 +1,274 @@
 using Godot;
 using Speedway.Core;
+
 namespace Speedway.Game;
 
 internal sealed class ArenaV2
 {
-    public int AirModules {get;private set;}
-    public int Seats {get;private set;}
-    public ArenaV2(Node3D world,TrackState track,TeamKit kit,bool firstLeague=false,int year=2027)
+    public int AirModules { get; }
+    public int Seats { get; }
+    readonly TrackState track;
+    readonly Node3D bowl = new() { Name = "Grandstands" };
+    readonly Color home, trim;
+    readonly int rows;
+    readonly float firstRow, terrace;
+    const float Rise = .43f, Tread = .84f;
+    const int Sectors = 22;
+    const int Bays = 14;
+    const int Segments = Sectors * Bays;
+
+    public ArenaV2(Node3D world, TrackState track, TeamKit kit, bool firstLeague = false, int year = 2027)
     {
-        var arena=new Node3D{Name="Arena / dmuchane moduły / trybuny"};world.AddChild(arena);
-        StandardMaterial3D primary=Geo.Paint(kit.Primary,.63f),accent=Geo.Paint(kit.Secondary,.6f),concrete=Geo.Paint("656d72",.95f),steel=Geo.Paint("74828b",.34f,.75f),black=Geo.Paint("1b2229");
-        Vector3 P(double d,double lane)=>ReliefSurface.Position(track,d,lane);
-        Vector3 Forward(double d,double lane)=>(P(d+.05,lane)-P(d,lane)).Normalized();
-        var homeColor=new Color(kit.Primary);
-        var stripeColor=new Color(kit.Secondary);
-        int rows=firstLeague?10:6;
-        if(firstLeague)
-        {
-            for(int i=0;i<10;i++){
-                var mat=new Node3D {Position=new Vector3((i%5-2)*10,.14f,i<5?-9:9),RotationDegrees=new(-90,i<5?0:180,0)};
-                arena.AddChild(mat);
-                SequelSponsors.Board(mat,SequelSponsors.All[i%5],8.5f,3.5f);
-            }
-        }
-        int modules=(int)(track.Length/2.85);var chamber=Geo.Rounded(new(2.79f,1.28f,.80f),.22f,8);
-        for(int i=0;i<modules;i++)
-        {
-            double d=(i+.5)*track.Length/modules;float lane=(float)track.WidthAt(d)+.39f;var p=P(d,lane);
-            var module=new Node3D{Position=p+Vector3.Up*.64f};arena.AddChild(module);module.LookAt(module.Position+Forward(d,lane));
-            Geo.Mesh(module,chamber,i%4==0?accent:primary,rotation:new(0,Mathf.Pi/2,0));
-            // Visible weld seams, straps and valve caps identify padded vinyl rather than a concrete wall.
-            foreach(float x in new[]{-1.30f,1.30f})Geo.Tube(module,new(-.412f,-.45f,x),new(-.412f,.45f,x),.009f,Geo.Paint("d1d8da",.65f));
-            Geo.Sphere(module,new(.022f,.040f,.040f),new(.414f,-.35f,1.0f),black);
-            Geo.Merge(module);AirModules++;
-        }
-        // Continuous retaining wall and an infield drainage curb.
-        var st=new SurfaceTool();st.Begin(Mesh.PrimitiveType.Triangles);
-        void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d,Color color){foreach(var q in new[]{a,c,b,a,d,c}){st.SetColor(color);st.AddVertex(q);}}
-        for(int s=0;s<384;s++)
-        {
-            double d=s*track.Length/384,d2=(s+1)*track.Length/384;
-            var a=P(d,track.WidthAt(d)+.85);var b=P(d2,track.WidthAt(d2)+.85);Quad(a,b,b+Vector3.Up*1.15f,a+Vector3.Up*1.15f,s%32<24?homeColor:stripeColor);
-            Quad(P(d,-.24),P(d2,-.24),P(d2,0),P(d,0),s%10==0?new("817765"):new("d9d6c7"));
-            for(int row=0;row<rows;row++)
-            {
-                double inner=track.WidthAt(d)+3+row*2.1,outer=inner+2.1,inner2=track.WidthAt(d2)+3+row*2.1,outer2=inner2+2.1;float h=.4f+row*.76f;
-                var aa=P(d,inner);aa.Y=h;var bb=P(d2,inner2);bb.Y=h;var cc=P(d2,outer2);cc.Y=h;var dd=P(d,outer);dd.Y=h;
-                Color sector=s%48<32?homeColor:stripeColor;
-                Quad(aa,bb,cc,dd,sector.Lerp(new Color("62676b"),.46f));
-                Quad(aa,aa-Vector3.Up*.75f,bb-Vector3.Up*.75f,bb,sector);
-            }
-        }
-        st.GenerateNormals();arena.AddChild(new MeshInstance3D{Mesh=st.Commit(),MaterialOverride=new StandardMaterial3D{VertexColorUseAsAlbedo=true,Roughness=.96f,CullMode=BaseMaterial3D.CullModeEnum.Disabled}});
-        var seats=new List<Transform3D>();var people=new List<Transform3D>();var seatColors=new List<Color>();var peopleColors=new List<Color>();
-        for(int row=0;row<rows;row++)for(int s=0;s<310;s++)
-        {
-            if(s%31<3)continue;double d=s*track.Length/310,lane=track.WidthAt(d)+3.9+row*2.1;var p=P(d,lane);p.Y=.75f+row*.76f;
-            var transform=new Transform3D(Basis.LookingAt(-Forward(d,lane).Cross(Vector3.Up)),p);seats.Add(transform);seatColors.Add(new(s%39>=26?kit.Secondary:kit.Primary));
-            if((s*17+row*29)%5!=0){var t=transform;t.Origin+=Vector3.Up*.35f;people.Add(t);peopleColors.Add(new Color(((s+row)%5) switch {0=>"394958",1=>kit.Secondary,_=>kit.Primary}));}
-        }
-        var seatMat=new StandardMaterial3D{VertexColorUseAsAlbedo=true,Roughness=.75f};
-        var seatMesh=Geo.Rounded(new(.53f,.20f,.54f),.065f);Instance(arena,seatMesh,seatMat,seats,seatColors);Seats=seats.Count;
-        Instance(arena,new CapsuleMesh{Radius=.19f,Height=.66f,RadialSegments=8,Rings=2},seatMat,people,peopleColors);
-        var heads=people.Select(p=>new Transform3D(p.Basis,p.Origin+Vector3.Up*.45f)).ToList();Instance(arena,new SphereMesh{Radius=.115f,Height=.23f,RadialSegments=8,Rings=4},Geo.Paint("bc9c80"),heads,null);
-        // Authored sponsor system and club wayfinding.
-        for(int i=0;i<30;i++)
-        {
-            double d=(i+.35)*track.Length/30,lane=track.WidthAt(d)+1.1;var p=P(d,lane)+Vector3.Up*1.9f;
-            var board=new Node3D{Position=p};arena.AddChild(board);var inner=P(d,lane-4);inner.Y=p.Y;board.LookAt(inner,Vector3.Up,true);SequelSponsors.Board(board,SequelSponsors.All[i%5]);
-        }
-        var club=new Node3D{Position=P(track.Straight*.1,track.Width+4)+Vector3.Up*7};arena.AddChild(club);club.LookAt(new(0,7,0),Vector3.Up,true);
-        Geo.Box(club,new(25,1.6f,.2f),Vector3.Zero,primary);Geo.Text(club,kit.Mark.ToUpperInvariant(),new(0,0,.12f),.7f,new(kit.Secondary));
-        Geo.Text(arena,kit.Mark.ToUpperInvariant(),new(0,.03f,-2),2.2f,new(kit.Secondary),new(-Mathf.Pi/2,0,0));
-        Geo.Text(arena,$"SPEEDWAY  /  {year}",new(0,.03f,2.5f),.8f,new(kit.Primary),new(-Mathf.Pi/2,0,0));
-        // Covered home straight with exposed roof structure.
-        float z=-(float)(track.Radius+track.Width/2+10);float len=(float)track.Straight+8;
-        Geo.Box(arena,new(len,.22f,12),new(0,8,z),primary,.05f);
-        for(float x=-len/2;x<=len/2;x+=8)
-        {
-            Geo.Tube(arena,new(x,0,z-5),new(x,8,z-5),.13f,steel);Geo.Tube(arena,new(x,7.9f,z-5),new(x,7.9f,z+5),.09f,steel);
-            Geo.Tube(arena,new(x,6,z-5),new(x,7.9f,z+3),.06f,steel);
-        }
-        for(int i=0;i<6;i++)
-        {
-            double d=(i+.15)*track.Length/6;var p=P(d,track.WidthAt(d)+(firstLeague?28:19));p.Y=0;var tower=new Node3D{Position=p};arena.AddChild(tower);tower.LookAt(new(0,0,0),Vector3.Up,true);
-            foreach(float x in new[]{-.38f,.38f})Geo.Tube(tower,new(x,0,0),new(x,23,0),.09f,steel);
-            for(int y=0;y<23;y+=2){Geo.Tube(tower,new(-.38f,y,0),new(.38f,y+2,0),.035f,steel);Geo.Tube(tower,new(.38f,y,0),new(-.38f,y+2,0),.035f,steel);}
-            var lamp=Geo.Paint("dcecf6",.3f);lamp.EmissionEnabled=true;lamp.Emission=new("b9cdd9");lamp.EmissionEnergyMultiplier=2;
-            for(int l=0;l<6;l++)Geo.Box(tower,new(.6f,.45f,.22f),new((l%3-1)*.75f,23+(l/3)*.65f,0),lamp);
-            Geo.Merge(tower);
-        }
-        GrandstandDetails.Build(arena,len,z,steel,primary,accent);
-        Geo.MergeStaticTree(arena);
+        this.track = track;
+        world.AddChild(bowl);
+        home = new Color(kit.Primary);
+        trim = new Color(kit.Secondary);
+        rows = firstLeague ? 16 : 11;
+        firstRow = 4.2f + (float)(Math.Max(track.Width, Math.Max(track.BendWidth, track.SecondBendWidth)) - track.Width) * .5f;
+        terrace = (float)(track.Bank * track.Width) + 1.28f;
+        AirModules = Math.Max(102, (int)Math.Round((track.Length + Math.PI * track.Width) / 2.85));
+        var structure = new Node3D { Name = "Steelwork" };
+        bowl.AddChild(structure);
+        BuildFurniture(structure, kit, firstLeague, year);
+        GrandstandDetails.Build(structure, (float)track.Straight, (float)(track.Radius + track.Width / 2) + firstRow,
+            rows * Tread, terrace + rows * Rise, kit, firstLeague);
+        Geo.MergeStaticTree(structure);
+        BuildFences();
+        Seats = BuildTerraces();
+        StadiumScenery.Grow(bowl, track, firstRow + rows * Tread);
     }
-    static void Instance(Node3D parent,Mesh mesh,Material mat,List<Transform3D> poses,List<Color>? colors)
+
+    // Frenet coordinates at a constant radius keep the concrete bowl independent of the widening track.
+    Vector3 Rim(double d, double extra, float height)
     {
-        var multi=new MultiMesh{TransformFormat=MultiMesh.TransformFormatEnum.Transform3D,UseColors=colors is not null,Mesh=mesh,InstanceCount=poses.Count};
-        for(int i=0;i<poses.Count;i++){multi.SetInstanceTransform(i,poses[i]);if(colors is not null)multi.SetInstanceColor(i,colors[i]);}
-        parent.AddChild(new MultiMeshInstance3D{Multimesh=multi,MaterialOverride=mat});
+        var p = track.Position(d, .5 * (track.WidthAt(d) + track.Width) + extra, false);
+        return new(p.X, height, p.Z);
+    }
+
+    Vector3 Wall(double d, double offset)
+    {
+        double width = track.WidthAt(d);
+        var p = track.Position(d, width + offset, false);
+        return new(p.X, (float)(width * track.Bank) + .015f, p.Z);
+    }
+
+    // Equally spaced bays on the outer oval, including the two enlarged bend radii.
+    double At(double fraction, double outer)
+    {
+        double arc = Math.PI * (track.Radius + track.Width / 2 + outer);
+        double total = 2 * (track.Straight + arc);
+        double s = (fraction * total + track.Straight / 2 + total) % total;
+        double half = s >= total * .5 ? 1 : 0;
+        s -= half * total * .5;
+        if (s > track.Straight) s = track.Straight + (s - track.Straight) * track.Arc / arc;
+        return s - track.Straight / 2 + half * track.Length / 2;
+    }
+
+    static void Quad(SurfaceTool mesh, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color tint)
+    {
+        mesh.SetColor(tint);
+        mesh.AddVertex(a); mesh.AddVertex(c); mesh.AddVertex(b);
+        mesh.AddVertex(a); mesh.AddVertex(d); mesh.AddVertex(c);
+    }
+
+    static SurfaceTool StartSurface()
+    {
+        var surface = new SurfaceTool();
+        surface.Begin(Mesh.PrimitiveType.Triangles);
+        surface.SetSmoothGroup(uint.MaxValue);
+        return surface;
+    }
+
+    void Finish(SurfaceTool surface, Material material)
+    {
+        surface.GenerateNormals();
+        surface.Index();
+        bowl.AddChild(new MeshInstance3D { Mesh = surface.Commit(), MaterialOverride = material });
+    }
+
+    void BuildFences()
+    {
+        var vinyl = StartSurface();
+        var curb = StartSurface();
+        var wire = StartSurface();
+        var white = new Color("dfded1").SrgbToLinear();
+        var dirt = new Color("9b8a73").SrgbToLinear();
+        var wallSteel = new Color("40505a").SrgbToLinear();
+        (float Depth, float Height)[] profile = [
+            (.13f, -.06f), (.065f, .06f), (.03f, .16f), (.015f, .53f),
+            (.02f, .97f), (.057f, 1.13f), (.13f, 1.22f), (.235f, 1.25f),
+            (.64f, 1.25f), (.74f, 1.17f), (.75f, -.05f)
+        ];
+        for (int i = 0; i < AirModules; i++)
+        {
+            var color = ((i / 4) % 4 == 2 ? trim : home).SrgbToLinear();
+            Vector3 Pad(float u, int k)
+            {
+                double d = At((i + u) / AirModules, 0);
+                float seam = Mathf.Pow(Math.Abs(2 * u - 1), 6);
+                return Wall(d, profile[k].Depth + seam * .075f) + Vector3.Up * (profile[k].Height - seam * .03f);
+            }
+            float[] knots = [0, .035f, .13f, .5f, .87f, .965f, 1];
+            for (int j = 0; j + 1 < knots.Length; j++)
+            {
+                float u = knots[j], v = knots[j + 1];
+                void Add(float x, int k)
+                {
+                    vinyl.SetColor(color);
+                    vinyl.SetUV(new(i + x, profile[k].Height));
+                    vinyl.AddVertex(Pad(x, k));
+                }
+                for (int k = 0; k + 1 < profile.Length; k++)
+                {
+                    Add(u,k); Add(v,k); Add(v,k+1);
+                    Add(u,k); Add(v,k+1); Add(u,k+1);
+                }
+            }
+
+            double a = At((double)i / AirModules, 0), b = At((i+1d) / AirModules, 0);
+            var p = Wall(a,.83f);
+            var q = Wall(b,.83f);
+            Quad(curb, p, q, q + Vector3.Up*1.28f, p + Vector3.Up*1.28f, wallSteel);
+            Quad(curb, p, p+Vector3.Down*2, q+Vector3.Down*2, q, wallSteel);
+            var top = Vector3.Up * 3.08f;
+            var bottom = Vector3.Up * 1.25f;
+            var rail = (q-p).Normalized() * .025f;
+            Quad(curb, p-rail, p+rail, p+rail+top, p-rail+top, wallSteel);
+            Quad(curb, p+top, q+top, q+top+Vector3.Up*.05f, p+top+Vector3.Up*.05f, wallSteel);
+            void WireVertex(Vector3 point, float x, float y)
+            {
+                wire.SetUV(new(x, y));
+                wire.AddVertex(point);
+            }
+            WireVertex(p+bottom,0,0); WireVertex(q+top,1,1); WireVertex(q+bottom,1,0);
+            WireVertex(p+bottom,0,0); WireVertex(p+top,0,1); WireVertex(q+top,1,1);
+        }
+        for (int i=0; i<512; i++)
+        {
+            double a = i * track.Length / 512, b = (i+1)*track.Length/512;
+            Vector3 Edge(double d, double lane) => ReliefSurface.Position(track,d,lane) + Vector3.Up*.025f;
+            var p = Edge(a,-.29); var q = Edge(b,-.29);
+            Quad(curb,p,q,Edge(b,.025),Edge(a,.025),i % 12 == 0 ? dirt : white);
+            Quad(curb,p,p+Vector3.Down*.2f,q+Vector3.Down*.2f,q,dirt);
+        }
+        var pad = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/stadium_vinyl.gdshader") };
+        Finish(vinyl, pad);
+        Finish(curb, new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness=.85f, CullMode=BaseMaterial3D.CullModeEnum.Disabled });
+        Finish(wire, new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/stadium_fence.gdshader") });
+    }
+
+    int BuildTerraces()
+    {
+        var shell = StartSurface();
+        var concrete = new Color("777776").SrgbToLinear();
+        var ochre = new Color("cea340").SrgbToLinear();
+        var charcoal = new Color("282e36").SrgbToLinear();
+        var club = home.SrgbToLinear();
+        var accent = trim.SrgbToLinear();
+        var fans = new StadiumCrowd(bowl, home, trim);
+        for (int sector=0; sector<Sectors; sector++)
+        {
+            var palette = sector % 3 == 1 ? accent : club;
+            for (int bay=0; bay<Bays; bay++)
+            {
+                bool steps = bay == 0;
+                int index = sector*Bays + bay;
+                double start = At((double)index/Segments, firstRow);
+                double end = At((index+1d)/Segments, firstRow);
+                Vector3 A(float x,float y) => Rim(start,firstRow+x,y);
+                Vector3 B(float x,float y) => Rim(end,firstRow+x,y);
+                Quad(shell,A(0,-.15f),B(0,-.15f),B(0,terrace),A(0,terrace),charcoal);
+                float back = rows*Tread, top = terrace+rows*Rise;
+                Quad(shell,A(back,top),B(back,top),B(back,-.15f),A(back,-.15f),charcoal);
+                Quad(shell,A(back,top),B(back,top),B(back,top+.95f),A(back,top+.95f),palette);
+                Quad(shell,A(back,top+.95f),B(back,top+.95f),B(back,top+1f),A(back,top+1f),accent);
+                Quad(shell,A(0,terrace),B(0,terrace),B(0,terrace+.95f),A(0,terrace+.95f),palette);
+                Quad(shell,A(0,terrace+.95f),B(0,terrace+.95f),B(0,terrace+1),A(0,terrace+1),charcoal);
+                Quad(shell,A(0,terrace-.06f),B(0,terrace-.06f),B(0,terrace),A(0,terrace),accent);
+                for (int row=0; row<rows; row++)
+                {
+                    float depth = row*Tread, h = terrace + row*Rise;
+                    if (steps)
+                    {
+                        for (int step=0; step<2; step++)
+                        {
+                            float u = depth+step*Tread*.5f, v=u+Tread*.5f, y=h+step*Rise*.5f;
+                            Quad(shell,A(u,y),B(u,y),B(v,y),A(v,y),concrete);
+                            Quad(shell,A(v,y),B(v,y),B(v,y+Rise*.5f),A(v,y+Rise*.5f),ochre);
+                        }
+                    }
+                    else
+                    {
+                        float next = depth+Tread;
+                        Quad(shell,A(depth,h),B(depth,h),B(next,h),A(next,h),concrete.Lerp(charcoal,.52f));
+                        Quad(shell,A(next,h),B(next,h),B(next,h+Rise),A(next,h+Rise),charcoal);
+                        var a = A(depth+.48f,h); var b = B(depth+.48f,h);
+                        fans.Row(a, b, sector, row);
+                    }
+                }
+            }
+        }
+        Finish(shell, new StandardMaterial3D { VertexColorUseAsAlbedo=true, Roughness=.92f, CullMode=BaseMaterial3D.CullModeEnum.Disabled });
+        return fans.Finish();
+    }
+
+    void BuildFurniture(Node3D structure, TeamKit kit, bool firstLeague, int year)
+    {
+        float perimeter = (float)(track.Length + Math.PI * (track.Width + 2*firstRow));
+        var steel = Geo.Paint("667681", .42f, .52f);
+        for (int i=0; i<Sectors; i++)
+        {
+            double d = At((i+.5/Bays)/Sectors, firstRow);
+            var low = Rim(d,firstRow+.3f,terrace);
+            var high = Rim(d,firstRow+rows*Tread-.25f,terrace+rows*Rise);
+            Geo.Tube(structure,low+Vector3.Up,high+Vector3.Up,.033f,steel,6);
+            for (int j=0; j<5; j++)
+            {
+                var basePoint = low.Lerp(high,j*.25f);
+                Geo.Tube(structure,basePoint,basePoint+Vector3.Up,.032f,steel,6);
+            }
+            if (i%2 == 0) StadiumScenery.Flag(bowl,high,kit,i);
+            var screen = new Node3D { Position=Rim(At((i+.53)/Sectors,firstRow),firstRow-.19,terrace+.47f) };
+            structure.AddChild(screen);
+            screen.LookAt(Rim(At((i+.53)/Sectors,firstRow),0,terrace+.47f), Vector3.Up, true);
+            SequelSponsors.Board(screen, SequelSponsors.All[(i*3)%5], Math.Min(8,perimeter/Sectors*.45f),.97f);
+        }
+        for (int i=0; i<6; i++)
+        {
+            double d = At((i+.5)/6, firstRow);
+            var p = Rim(d,firstRow+rows*Tread+4,0);
+            GrandstandDetails.Floodlight(structure, p, firstLeague ? 25 : 21);
+        }
+
+        for (int i=0; i<10; i++)
+        {
+            double d = At((i+.5)/10, -track.Width-3);
+            float inside = (float)(track.Radius-track.WidthAt(d)*.5);
+            if (inside < 11) continue;
+            var p = track.Position(d,-4,false);
+            var eye = track.Position(d,-.5,false);
+            var sign = new Node3D { Position = new(p.X,.32f,p.Z) };
+            structure.AddChild(sign);
+            sign.LookAt(new(eye.X,.32f,eye.Z),Vector3.Up,true);
+            sign.RotateObjectLocal(Vector3.Right,-.24f);
+            SequelSponsors.Board(sign,SequelSponsors.All[i%5],4.6f,.87f);
+        }
+        var mat = Geo.Paint(kit.Primary,.97f);
+        var edge = Geo.Paint(kit.Secondary,.97f);
+        Geo.Mesh(structure,new BoxMesh{Size=new(34,.018f,9)},mat,new(0,-.071f,0));
+        foreach(float z in new[]{-4.45f,4.45f})
+            Geo.Mesh(structure,new BoxMesh{Size=new(34,.02f,.14f)},edge,new(0,-.065f,z));
+        string name = kit.Mark.ToUpperInvariant();
+        Geo.Text(structure,name,new(0,-.015f,-1f),Math.Min(3.2f,43f/Math.Max(1,name.Length)),trim,new(-Mathf.Pi/2,0,0));
+        Geo.Text(structure,$"S P E E D W A Y    /    {year}",new(0,-.015f,2.1f),1.25f,Colors.White,new(-Mathf.Pi/2,0,0));
+        if (firstLeague)
+        {
+            for (int i=0; i<10; i++)
+            {
+                var sign = new Node3D { Position=new((i%5-2)*10,.04f,i<5?-8:8), RotationDegrees=new(-90,i<5?0:180,0) };
+                structure.AddChild(sign);
+                SequelSponsors.Board(sign,SequelSponsors.All[i%5],8.5f,3.5f);
+            }
+        }
     }
 }

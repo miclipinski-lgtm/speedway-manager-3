@@ -24,7 +24,7 @@ public partial class RiderOnboard : SubViewportContainer
     }
     public override void _Process(double delta)
     {
-        if(Source?.RaceWorld is not {} world||Source.Session is not {} session){viewport.RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled;ShownNumber=null;initialized=false;return;}
+        if(!IsVisibleInTree()||Source?.CameraMode==7||Source?.RaceWorld is not {} world||Source.Session is not {} session){viewport.RenderTargetUpdateMode=SubViewport.UpdateMode.Disabled;ShownNumber=null;initialized=false;return;}
         if(previousSource!=Source){viewport.World3D=world;previousSource=Source;initialized=false;}
         viewport.RenderTargetUpdateMode=SubViewport.UpdateMode.Always;
         var bike=session.Race?.Bikes.FirstOrDefault(b=>b.Starter.Number==RiderNumber&&!b.RemovedFromTrack&&!b.Excluded&&!b.Fell)

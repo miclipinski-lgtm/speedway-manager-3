@@ -33,8 +33,8 @@ internal sealed class RideCamera
         Vector3 goalEye, goalAim;
         if (mount == Mount.Chase)
         {
-            goalEye = anchor - heading * 7.2f + Vector3.Up * 2.55f;
-            goalAim = Anchor(track, distance + 5.5, lane) + Vector3.Up * .9f;
+            goalEye = anchor - heading * 5.85f + Vector3.Up * 2.12f;
+            goalAim = Anchor(track, distance + 4.5, lane) + Vector3.Up * .81f;
         }
         else
         {

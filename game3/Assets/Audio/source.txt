@@ -1,0 +1,4 @@
+Motor samples adapted from "motorcycle dirt bike motocross onboard idle start accelerate fast.wav" by kyles (2018).
+https://freesound.org/people/kyles/sounds/450020/
+CC0 1.0, https://creativecommons.org/publicdomain/zero/1.0/
+Extracted, order-tracked, phase aligned, filtered and looped for Zuzelek.

@@ -1,10 +1,20 @@
-# Speedway Manager 3
+# Żużelek
 
 Poprowadź własny klub żużlowy. Zbuduj skład, podpisuj kontrakty, przygotuj nawierzchnię i rozegraj mecz bieg po biegu. Możesz oglądać wyścigi albo samemu poprowadzić motocykl. Kariera zaczyna się w 2027 roku i obejmuje awans oraz okno transferowe przed sezonem 2028.
 
 ![Motocykl na torze w Speedway Manager 3](docs/wyscig.jpg)
 
+## Żużelek 3.2
+
+Rozpakuj Zuzelek-3.2-Windows-x64.zip. Uruchom **Graj.cmd**, aby kontynuować karierę, lub **Jazda-3D.cmd**, aby wejść do sparingu. Zapis ze Speedway Manager 3 pozostaje w %APPDATA%/SM3. **M** wycisza dźwięk podczas jazdy.
+
+W tej wersji motocykl ma odsłoniętą ramę, krótkie siodło i oddzielny błotnik. Silnik łączy pięć zestawów próbek z symulacją pracy wydechu, sprzęgła i napędu. Materiał dźwiękowy pochodzi z [nagrania kyles na licencji CC0](https://freesound.org/people/kyles/sounds/450020/).
+
 ## Jak zagrać na Windows x64
+
+W wersji 3.2 rozpakuj całą paczkę. **Jazda-3D.cmd** otwiera padok i sparing. Wybierz **Pojedź samodzielnie** albo **Oglądaj bieg**. **Graj.cmd** wczytuje klub i karierę. Przed pierwszym wyścigiem możesz obejrzeć motocykl z bliska, obracając widok prawym przyciskiem myszy i zmieniając odległość rolką.
+
+### Wydanie 3.0
 
 1. Na stronie repozytorium kliknij **Releases**. W sekcji **Assets** pobierz **Speedway-Manager-3-Windows-x64.zip**.
 2. W Eksploratorze wybierz **Wyodrębnij wszystkie** i otwórz rozpakowany folder.
@@ -18,6 +28,9 @@ Gra korzysta z renderera Godot Forward+ i wymaga zgodnego sterownika graficznego
 | ← / → | Sterowanie motocyklem |
 | W | Od sezonu 2028 puszczenie sprzęgła na starcie. Poczekaj na podniesienie taśmy. |
 | F | Zmiana kamery |
+| V | Kask lub widok zza motocykla (3.1) |
+| M | Wyciszenie lub włączenie dźwięku (3.1) |
+| Spacja | Pauza albo wznowienie biegu (3.1) |
 
 ## Uruchomienie ze źródeł
 

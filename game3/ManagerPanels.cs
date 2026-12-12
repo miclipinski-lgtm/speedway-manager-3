@@ -36,7 +36,7 @@ public partial class Main
         if (!career.SeasonFinished)
         {
             var loanRow=Buttons(content);
-            var amount=new SpinBox {MinValue=1,MaxValue=100_000_000,AllowGreater=true,Step=1,Value=(double)Math.Max(1,decimal.Ceiling(800_000-career.AvailableBudget)),Suffix="zł"};
+            var amount=new SpinBox {CustomMinimumSize=new(170,0),MinValue=1,MaxValue=100_000_000,AllowGreater=true,Step=1,Value=(double)Math.Max(1,decimal.Ceiling(800_000-career.AvailableBudget)),Suffix="zł"};
             loanRow.AddChild(amount);
             var borrow=ActionButton("",()=>{amount.Apply();career.BorrowForSeason((decimal)amount.Value);SaveCareer();ShowCareerFinance();});
             loanRow.AddChild(borrow);
