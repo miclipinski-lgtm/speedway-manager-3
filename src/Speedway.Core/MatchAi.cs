@@ -5,6 +5,16 @@ public sealed partial class MatchSession
     public bool AiHome {get;set;}
     public bool AiAway {get;set;}
     static double RaceStrength(Rider r)=>r.Ability*.6+r.StartSkill*.15+r.DistanceSkill*.25+(r.EnginePerformance-1)*45+r.TrackKnowledge*3;
+    (double Rating,bool Protected,int Points,int Starts) MatchForm(int number,Lineup lineup)
+    {
+        var starts=Results.SelectMany(h=>h.Finishes).Where(f=>f.Number==number).ToArray();
+        double rating=RaceStrength(lineup.At(number));
+        if(starts.Length==0)return (rating,false,0,0);
+        int points=starts.Sum(f=>f.Points);
+        double avg=(double)points/starts.Length;
+        double weight=starts.Length>=2?.65:.25;
+        return (rating*(1-weight)+(40+20*avg)*weight,avg>=2||starts[^1].Points==3,points,starts.Length);
+    }
     public void ManageAiTeams()
     {
         if(Finished||Race is {Complete:false})return;
@@ -18,10 +28,16 @@ public sealed partial class MatchSession
                 foreach(var g in Preview(Heat).Where(g=>(g.OriginalNumber>=9)==home))
                 {
                     if(IsReplacement(g.OriginalNumber)||Changes.Any(c=>c.Heat==Heat&&c.OriginalNumber==g.OriginalNumber&&c.Kind!=ReserveKind.Ordinary))continue;
-                    double current=IsUnavailable(g.Number)?-100:RaceStrength(lineup.At(g.Number));
+                    bool missing=IsUnavailable(g.Number);
+                    var form=MatchForm(g.Number,lineup);
+                    if(!missing&&form.Protected)continue;
+                    double current=missing?-100:form.Rating;
                     foreach(var c in ReserveChoices(g.OriginalNumber,false,ReserveKind.Ordinary,ReserveKind.Tactical).Where(c=>c.Legal))
                     {
-                        double gain=RaceStrength(lineup.At(c.Number))-current;
+                        var sub=MatchForm(c.Number,lineup);
+                        if(!missing&&Heat>=14&&form.Starts>0&&
+                            (sub.Starts==0||sub.Points*form.Starts<form.Points*sub.Starts))continue;
+                        double gain=sub.Rating-current;
                         if(c.Kind==ReserveKind.Tactical)
                         {
                             if(Heat<=3)continue;

@@ -70,6 +70,7 @@ public partial class Main : Control
             int status=Speedway.Checks.CoreChecks.Run(System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"),"..")));
             SetProcess(false);GetTree().Quit(status);return;
         }
+        if(OS.GetCmdlineUserArgs().Contains("--laptop"))Engine.MaxFps=30;
         smoke=OS.GetCmdlineUserArgs().Contains("--smoke");
         capturePath=OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--capture="))?[10..];
         try
@@ -107,6 +108,13 @@ public partial class Main : Control
                 if(OS.GetCmdlineUserArgs().Contains("--capture-release"))steps=(int)((session.Race!.TapeReleaseAt+.6)/RaceSimulation.StepSeconds);
                 for(int i=0;i<steps;i++){if(session.Race!.NeedsRestart)session.Race.Restart();session.Race.Step();}
                 if(OS.GetCmdlineUserArgs().Contains("--capture-chase")){view!.FollowRiderId=session.Race!.Bikes[0].Starter.Rider.Id;view.ChaseCamera();}
+                if(OS.GetCmdlineUserArgs().Contains("--capture-fall")){
+                    var r=session.Race!;
+                    var target=r.Bikes.First();
+                    target.Speed=25;target.Lane=session.Track.WidthAt(target.Distance)-.2;target.Heading=.58;
+                    r.Step();
+                    GD.Print("FALL_TEST ",r.NeedsRestart," ",target.Fell);
+                }
                 if(OS.GetCmdlineUserArgs().Contains("--capture-kit"))view!.ShowLivery();
                 if(OS.GetCmdlineUserArgs().Contains("--capture-stadium"))view!.ShowStadium();
                 UpdateStats();raceStatus.Text=duelCapture?"TRENING WALKI · "+WatchDuelStatus():$"Bieg 1/15 · {session.Race!.Time:0.0} s · pokaz modelu 3D";
@@ -156,7 +164,7 @@ public partial class Main : Control
         AddRaceInstruments(sidebar);
         var spacer=new Control {SizeFlagsVertical=SizeFlags.ExpandFill};sidebar.AddChild(spacer);
         sidebar.AddChild(Text("GOTÓWKA W TYM TRYBIE",12,Muted));cashLabel=Text("",24,Accent);sidebar.AddChild(cashLabel);
-        sidebar.AddChild(Text("Statystyki: 2025–2026\nPrzepisy bazowe: 2026\nKariera / zapis lokalny\nŻużelek 3.3",13,Muted));
+        sidebar.AddChild(Text("Statystyki: 2025–2026\nPrzepisy bazowe: 2026\nKariera / zapis lokalny\nŻużelek 3.4",13,Muted));
         content=new VBoxContainer {SizeFlagsHorizontal=SizeFlags.ExpandFill};content.AddThemeConstantOverride("separation",16);shell.AddChild(content);UpdateStats();
     }
     void Clear(int page)
@@ -432,6 +440,14 @@ public partial class Main : Control
             if(session.Race.NeedsRestart)
             {
                 running=false;
+                var incidentRace=session.Race;
+                if(incidentRace.Bikes.Any(b=>b.Fell)){
+                    GetTree().CreateTimer(SpeedwayMachine.FallDuration).Timeout+=()=>{
+                        if(session.Race==incidentRace&&incidentRace.NeedsRestart&&GodotObject.IsInstanceValid(view)&&view!.IsVisibleInTree())
+                            Notice(incidentRace.Incident+"\nWybierz jazd\u0119 lub ogl\u0105danie powt\u00f3rki.");
+                    };
+                    break;
+                }
                 Notice(session.Race.Incident+"\nPo zamknięciu komunikatu wybierz „Pojedź samodzielnie” lub „Oglądaj bieg”, aby wrócić pod taśmę.");
                 break;
             }

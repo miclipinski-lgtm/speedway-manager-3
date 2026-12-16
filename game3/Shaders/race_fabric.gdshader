@@ -32,6 +32,18 @@ void vertex() {
 float bar(float p,float w){
     return 1.-smoothstep(w,w+max(fwidth(p),.002),abs(p));
 }
+uniform float mud_load=0.;
+float grit(vec2 p){
+    vec3 k=fract(p.xyx*vec3(.1031,.103,.0973));
+    k+=dot(k,k.yzx+33.33);
+    return fract((k.x+k.y)*k.z);
+}
+float spat(vec2 p,float m){
+    vec2 k=floor(p);
+    vec2 r=fract(p)-.2-.60*vec2(grit(k),grit(k+17.));
+    float size=clamp((grit(k+37.)+m*.61-1.)*1.15,0.,.39);
+    return smoothstep(.0,.08,size)*(1.-smoothstep(size,size+.055,length(r*vec2(1.13,.91))));
+}
 void fragment() {
     float v=UV.y;
     float x=cos(UV.x*6.283185);
@@ -54,4 +66,11 @@ void fragment() {
     ALBEDO=fabric*(.96+.08*ridge+.06*weave);
     ROUGHNESS=.53+.10*weave+.17*piping;
     SPECULAR=.34;
+    if(mud_load>.001){
+        float m=sqrt(mud_load);
+        vec2 st=UV*vec2(47.,39.);
+        float coat=max(spat(st,m),spat(st*3.1,m*.93))+.15*m;
+        ALBEDO=mix(ALBEDO,vec3(.085,.051,.029)*(.61+grit(floor(st*5.))),min(.95,coat));
+        ROUGHNESS=mix(ROUGHNESS,.40,min(1.,coat));
+    }
 }

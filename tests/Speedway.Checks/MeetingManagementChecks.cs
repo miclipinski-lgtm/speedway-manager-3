@@ -9,6 +9,21 @@ public static class MeetingManagementChecks
     static bool Rejected(Action a){try{a();return false;}catch(InvalidOperationException){return true;}}
     public static void Run(string root,Action<string,Action> check,Action<bool,string> assert)
     {
+        check("AI: Musielak 3,2,3 protected from tactical reserves in 6 and 15",()=>{
+            var t=DemoTeams.Create();
+            foreach(int heat in new[]{6,15}){
+                var m=new MatchSession(t.Home,t.Away){AiAway=true};
+                for(int i=1;i<heat;i++){
+                    int p=i==9?2:3;
+                    RaceFinish[] f=i is 1 or 9 or 11?[new RaceFinish(1,t.Away.At(1).Id,4-p,p,false,0,60)]:[];
+                    m.Results.Add(new(i,6-p,p,f));m.Points[1]+=f.Length*p;
+                }
+                m.Points[4]=7;
+                assert(m.Preview(heat).Any(g=>g.Number==1),"Missing scheduled rider");
+                m.ManageAiTeams();
+                assert(!m.Changes.Any(c=>c.OriginalNumber==1),"Replaced the leader");
+            }
+        });
         check("AI zachowuje RT w biegach 1–3 i daje zawodnikowi pierwszy start w biegu 4",()=>
         {
             for(int heat=1;heat<=4;heat++)

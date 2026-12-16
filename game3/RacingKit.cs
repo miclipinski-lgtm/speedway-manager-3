@@ -7,6 +7,15 @@ namespace Speedway.Game;
 // along the three tracked points, including the folds inside a flexed joint.
 internal sealed class RacingKit
 {
+    readonly ShaderMaterial jersey;
+    float lastMud=-1;
+    public void Soil(float amount)
+    {
+        if(Math.Abs(amount-lastMud)<.004f)return;
+        jersey.SetShaderParameter("mud_load",amount);
+        foreach(var limb in limbs)limb.SetShaderParameter("mud_load",amount);
+        lastMud=amount;
+    }
     readonly ShaderMaterial[] limbs = new ShaderMaterial[4];
     readonly Node3D[] boots = [new(), new()];
     readonly Node3D torso, head;
@@ -20,7 +29,7 @@ internal sealed class RacingKit
         torso = chest;
         style = Mathf.Sin(2.4f * starter.Number + .52f);
         head = helmet;
-        var print = SuitMarkings.CreateMaterial(parent, starter, kit);
+        var print = jersey = SuitMarkings.CreateMaterial(parent, starter, kit);
         var ink = Geo.Paint("141a23", .6f);
         var piping = Geo.Paint(kit.Secondary, .4f);
         Geo.Loft(chest, [
@@ -141,6 +150,26 @@ internal sealed class RacingKit
         skin.SetShaderParameter("start",start);
         skin.SetShaderParameter("joint",joint);
         skin.SetShaderParameter("end_point",end);
+    }
+
+    public void Fall(float amount,float roll)
+    {
+        torso.Transform=torso.Transform.InterpolateWith(new Transform3D(Basis.Identity,new Vector3(0,.153f,0)),amount);
+        head.Rotation=head.Rotation.Lerp(new Vector3(.21f,.31f,-.15f),amount);
+        for(int i=0;i<2;i++){
+            int side=i*2-1;
+            var arm=new Vector3(side*.31f,.52f,.035f);
+            var leg=new Vector3(side*(.21f+.12f*roll),-.77f,.04f);
+            for(int j=0;j<2;j++){
+                int k=i+2*j;
+                var skin=limbs[k];
+                Vector3 Blend(string key,Vector3 dest)=>skin.GetShaderParameter(key).AsVector3().Lerp(dest,amount);
+                Bend(k,Blend("start",j==0?new(.145f*side,.36f,0):new(.075f*side,0,0)),
+                    Blend("joint",j==0?new(.395f*side,.25f,.04f):new(side*.19f,-.38f,-.09f)),Blend("end_point",j==0?arm:leg));
+            }
+            hands[i].Position=hands[i].Position.Lerp(arm,amount);
+            boots[i].Position=boots[i].Position.Lerp(leg,amount);
+        }
     }
 
     public void Pose(Bike? bike,float lean,float dt,float steering,bool helmetView)

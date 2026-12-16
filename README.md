@@ -4,6 +4,14 @@ Poprowadź własny klub żużlowy. Zbuduj skład, podpisuj kontrakty, przygotuj 
 
 ![Motocykl na torze w Speedway Manager 3](docs/wyscig.jpg)
 
+## 3.4.1
+
+* Koleiny, nierówna nawierzchnia, mokra szpryca i ślady na bandzie oraz strojach.
+* Poprawione obroty silnika i widok zza kierownicy. Po upadku kamera pokazuje zawodnika i motocykl w poślizgu.
+* Przy zmianach AI uwzględnia wyniki bieżącego meczu i chroni zawodnika po zwycięstwie lub ze średnią minimum 2 pkt/start.
+* Na laptopie z Windows x64 rozpakuj całe archiwum laptopowe i kliknij **START.cmd**. Plik musi pozostać obok folderu **Pliki**. Tryb korzysta z OpenGL i limitu 30 kl./s. Standardowy tryb uruchomisz przez **Pliki/Graj.cmd**.
+* Aby zbudować wariant laptopowy ze źródeł, dodaj parametr `-Laptop` do `scripts/Build-Windows.ps1`.
+
 ## Żużelek 3.3
 
 **Kariera / mój klub → Kadra i statystyki → Edytuj skład na mecz → Zapisz i przejdź do meczu** prowadzi bezpośrednio do spotkania. W trakcie spotkania wybierz **Wznów mecz**.

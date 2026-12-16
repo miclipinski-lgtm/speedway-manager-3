@@ -169,23 +169,26 @@ internal sealed class SpeedwayMix
             motor.Load = rev;
             float spin = Math.Clamp((float)bike.Slip*1.45f,0,1);
             motor.Spin = spin;
-            float rpm = 2450 + 10880*rev + 190*MathF.Sin((float)sequence*(9.1f+gate)+gate);
+            // PZM training example: 44/18 primary and 60/16 final drive.
+            // One combustion pulse per 720 degrees. Slip here is an estimate,
+            // not a measured wheel speed. No independent throttle or yaw RPM boost.
+            const float ratio = (44f*60)/(18*16);
+            float free = 2180 + 8610*rev + (95+65*rev)*MathF.Sin((float)sequence*(9.1f+gate)+gate);
+            float rpm = free;
             if (racing && bike.Speed > .02)
             {
-                // One gear. Clutch slip holds revs at launch, then wheel speed
-                // and rear tyre spin determine the engine's firing interval.
-                float connected = (float)bike.Speed * (338 + gate*4) + 2110*spin;
-                float clutch = Math.Clamp((float)race.Time/1.3f,0,1);
-                float launch = 12100 - 3670*clutch;
-                float underLoad = Math.Max(connected+1280*rev,2600+(5350+spin*1550)*rev);
-                float corners = (float)Math.Abs(bike.SlipAngle);
-                float flare = Math.Min(1,2.4f*corners)*rev*(1030+520*MathF.Sin((float)sequence*4.9f+gate));
-                rpm = Math.Max(launch*rev,underLoad) + flare + 430*rev - (1-rev)*870;
+                float rolling = (float)bike.Speed*60*ratio/(MathF.Tau*SpeedwayWheels.RearRadius);
+                float slide = Math.Clamp((float)Math.Abs(bike.SlipAngle)*1.6f,0,1);
+                float tyre = rolling*(1+rev*(.055f+.32f*spin+.12f*slide));
+                float engaged = Mathf.SmoothStep(2,23,(float)bike.Speed);
+                float clutch = 2180+rev*Mathf.Lerp(7570,4450,engaged);
+                rpm = Math.Max(tyre,clutch);
             }
             motor.Rpm = Math.Min(13500, rpm) * doppler;
         }
     }
 
+    internal float EngineSpeed(int gate)=>motors[gate].Rpm;
     public void Render(Span<Vector2> output)
     {
         for (int i = 0; i < output.Length; i++)
@@ -372,16 +375,16 @@ internal sealed class SpeedwayMix
             float hz=rpm/120;
             float r=hz<39 ? Mathf.Lerp(At(0),At(1),Mathf.SmoothStep(22,39,hz)) :
                 hz<68 ? Mathf.Lerp(At(1),At(3),Mathf.SmoothStep(39,68,hz)):
-                Mathf.Lerp(At(3),At(4),Mathf.SmoothStep(71,112,hz)*.76f);
+                Mathf.Lerp(At(3),At(4),Mathf.SmoothStep(73,112,hz)*.58f);
             float run=r+(At(2)-r)*(1-Mathf.SmoothStep(.02f,.64f,load))*.78f*Mathf.SmoothStep(21,41,hz);
-            float pressure=run+.077f*gear+.088f*MathF.Sin(angle-.55f)+.046f*MathF.Sin(2*angle+1.12f);
+            float pressure=run+.039f*gear+.123f*MathF.Sin(angle-.55f)+.076f*MathF.Sin(2*angle+1.12f);
             cutoff+=.035f*(pressure-cutoff);
             exhaustBody+=.235f*(pressure-exhaustBody);
             metallic+=.58f*(pressure-metallic);
             pulseWeight+=.005f*((level==0?.23f:1)-pulseWeight);
-            float motor=(.54f*exhaustBody+.19f*cutoff+2.18f*(metallic-exhaustBody)+1.7f*(pressure-metallic))
+            float motor=(1.16f*exhaustBody+.34f*cutoff+1.18f*(metallic-exhaustBody)+.65f*(pressure-metallic))
                 *(.32f+.51f*load+.20f*high)*pulseWeight;
-            return gain*(motor+.189f*signal+.027f*chain*high);
+            return gain*(motor+.17f*signal+.009f*chain*high);
         }
     }
 

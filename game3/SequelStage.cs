@@ -242,6 +242,22 @@ public partial class Main
             var image=GetViewport().GetTexture().GetImage();var err=image.SavePng(sequelCapture);GD.Print($"SEQUEL_CAPTURE {err} triangles={view!.TerrainTriangles} air-modules={view.AirModules} mean-frame-ms={frameTotal/sequelFrames*1000:0.00} worst-frame-ms={frameWorst*1000:0.00}");GetTree().Quit(err==Error.Ok?0:1);
         }
     }
+    void ExportEngine()
+    {
+        var mix=new SpeedwayMix();var frames=new Vector2[320];var race=session.Race!;
+        using var file=new System.IO.BinaryWriter(System.IO.File.Create(sequelCapture!));
+        var rpm=new List<float>();
+        for(int i=0;i<1800;i++){
+            while(race.SequenceTime<(i+1)*.01 && !race.NeedsRestart && !race.Complete)race.Step();
+            mix.Update(session,race.Bikes[0].Starter.Rider.Id,2,true,false,false,.01f,false);
+            mix.Render(frames);
+            if(race.Time>2)rpm.Add(mix.EngineSpeed(race.Bikes[0].Gate));
+            foreach(var frame in frames){file.Write((short)(frame.X*32767));file.Write((short)(frame.Y*32767));}
+            if(race.NeedsRestart || race.Complete)break;
+        }
+        if(rpm.Count>0)GD.Print($"RPM min={rpm.Min():0} mean={rpm.Average():0} max={rpm.Max():0}");
+        GetTree().Quit();
+    }
     void PrepareSequelShot()
     {
         ShowSequelWelcome();string shot=OS.GetCmdlineUserArgs().Single(a=>a.StartsWith("--v2-shot="))[10..];sequelCapture=OS.GetCmdlineUserArgs().FirstOrDefault(a=>a.StartsWith("--v2-capture="))?[13..];
@@ -253,6 +269,17 @@ public partial class Main
             view!.FollowRiderId=session.Race.Bikes[0].Starter.Rider.Id;
             view.ChaseCamera();
             demoRide=true;
+        }
+        else if(shot is "wet" or "dry" or "sound" or "spray")
+        {
+            session.Track.ResetMeetingMoisture(shot=="dry"?.22:shot=="sound"?.41:.50);
+            session.StartHeat();
+            if(shot=="sound"){ExportEngine();return;}
+            var race=session.Race!;
+            while(race.Time<4.2 && !race.NeedsRestart)race.Step();
+            view!.FollowRiderId=race.Bikes.OrderBy(b=>b.Distance).First().Starter.Rider.Id;
+            if(shot=="spray")view.ShowTrackside();else view.ChaseCamera();
+            running=true;
         }
         else if(shot is "chase" or "helmet" or "grid" or "bend" or "sprint")
         {

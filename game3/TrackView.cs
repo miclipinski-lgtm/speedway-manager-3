@@ -36,7 +36,7 @@ public partial class TrackView : SubViewportContainer
     WorldEnvironment atmosphere=null!;DirectionalLight3D sun=null!;
     readonly List<SpeedwayMachine> machines=[];
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MatchSession,HashSet<int>> presentations=new();
-    sealed class SurfaceMemory(TrackSnapshot snapshot,int heat){public TrackSnapshot Last=snapshot;public TrackSnapshot? Pending;public int Heat=heat;}
+    sealed class SurfaceMemory(TrackSnapshot snapshot,int heat){public readonly TrackImprints Marks=new();public TrackSnapshot Last=snapshot;public TrackSnapshot? Pending;public int Heat=heat;}
     static readonly System.Runtime.CompilerServices.ConditionalWeakTable<MatchSession,SurfaceMemory> surfaceMemories=new();
     SurfaceMemory memory=null!;
     public bool PendingMaintenanceRelief=>surface?.Previous is not null;
@@ -54,14 +54,19 @@ public partial class TrackView : SubViewportContainer
     public override void _Ready()
     {
         AddChild(new RaceAudio());
-        Stretch=true;MouseFilter=MouseFilterEnum.Ignore;CustomMinimumSize=new(740,390);
-        viewport=new SubViewport{OwnWorld3D=true,Size=new(1440,900),RenderTargetUpdateMode=SubViewport.UpdateMode.Always,Msaa3D=Viewport.Msaa.Msaa4X};AddChild(viewport);scene=new Node3D();viewport.AddChild(scene);
+        Stretch=true;StretchShrink=Laptop?2:1;MouseFilter=MouseFilterEnum.Ignore;CustomMinimumSize=new(740,390);
+        viewport=new SubViewport{OwnWorld3D=true,Size=new(1440,900),RenderTargetUpdateMode=SubViewport.UpdateMode.Always,Msaa3D=Laptop?Viewport.Msaa.Disabled:Viewport.Msaa.Msaa4X};AddChild(viewport);scene=new Node3D();viewport.AddChild(scene);
         var sky=new ShaderMaterial{Shader=GD.Load<Shader>("res://Shaders/afternoon.gdshader")};
         sky.SetShaderParameter("reflection_map",RuntimeAssets.Texture("daylight.hdr"));
         sky.SetShaderParameter("overcast",(float)(Session?.Track.Weather?.Current.Cloud??0));
-        atmosphere=new WorldEnvironment{Environment=new Godot.Environment{BackgroundMode=Godot.Environment.BGMode.Sky,Sky=new Sky{SkyMaterial=sky},AmbientLightSource=Godot.Environment.AmbientSource.Sky,AmbientLightEnergy=.65f,ReflectedLightSource=Godot.Environment.ReflectionSource.Sky,TonemapMode=Godot.Environment.ToneMapper.Aces,SsaoEnabled=true,SsaoRadius=.58f,SsaoIntensity=2.3f,SsaoDetail=1.4f,SsilEnabled=false,SsilIntensity=.5f,GlowEnabled=true,GlowIntensity=.34f,GlowBloom=.025f,AdjustmentEnabled=true,AdjustmentContrast=1.09f,AdjustmentSaturation=1.04f,FogEnabled=true,FogLightColor=new("c8c0b7"),FogDensity=.00085f}};scene.AddChild(atmosphere);
-        sun=new DirectionalLight3D{RotationDegrees=new(-34,-53,0),LightColor=new("ffdfb6"),LightEnergy=2.05f,ShadowEnabled=true,DirectionalShadowMaxDistance=135,ShadowBias=.032f,ShadowNormalBias=.65f,DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel4Splits,LightAngularDistance=.7f};scene.AddChild(sun);
+        atmosphere=new WorldEnvironment{Environment=new Godot.Environment{BackgroundMode=Godot.Environment.BGMode.Sky,Sky=new Sky{SkyMaterial=sky},AmbientLightSource=Godot.Environment.AmbientSource.Sky,AmbientLightEnergy=.65f,ReflectedLightSource=Godot.Environment.ReflectionSource.Sky,TonemapMode=Godot.Environment.ToneMapper.Aces,SsaoEnabled=!Laptop,SsaoRadius=.58f,SsaoIntensity=2.3f,SsaoDetail=1.4f,SsilEnabled=false,SsilIntensity=.5f,GlowEnabled=!Laptop,GlowIntensity=.34f,GlowBloom=.025f,AdjustmentEnabled=true,AdjustmentContrast=1.09f,AdjustmentSaturation=1.04f,FogEnabled=true,FogLightColor=new("c8c0b7"),FogDensity=.00085f}};scene.AddChild(atmosphere);
+        sun=new DirectionalLight3D{RotationDegrees=new(-34,-53,0),LightColor=new("ffdfb6"),LightEnergy=2.05f,ShadowEnabled=!Laptop,DirectionalShadowMaxDistance=135,ShadowBias=.032f,ShadowNormalBias=.65f,DirectionalShadowMode=DirectionalLight3D.ShadowMode.Parallel4Splits,LightAngularDistance=.7f};scene.AddChild(sun);
         atmosphere.Environment.AmbientLightEnergy=.44f;
+        if(Laptop){
+            atmosphere.Environment.AmbientLightSource=Godot.Environment.AmbientSource.Color;
+            atmosphere.Environment.AmbientLightColor=new Color("dce5fc");
+            atmosphere.Environment.AmbientLightEnergy=.54f;
+        }
         atmosphere.Environment.FogSkyAffect=.06f;
         sun.DirectionalShadowBlendSplits=true;
         atmosphere.Environment.BackgroundEnergyMultiplier=.68f;
@@ -70,7 +75,8 @@ public partial class TrackView : SubViewportContainer
         memory=surfaceMemories.GetValue(Session!,s=>new(s.Track.Snapshot(),s.Results.Count));
         if(memory.Heat<Session!.Results.Count&&new[]{4,7,10,13}.Contains(Session.Results.Count)){memory.Pending=memory.Last;memory.Heat=Session.Results.Count;}
         surface=new(Session.Track);if(memory.Pending is {} pending){surface.Previous=TrackState.Restore(pending);surface.SweepProgress=0;surface.Rebuild();}scene.AddChild(surface.Node);GranularDetail.Build(scene,Session.Track);arena=new(scene,Session.Track,HomeKit,Session.Home.League==League.M2e,Session.Home.Year);fleet=new(scene,Session.Track);
-        fleet.Finished+=()=>{surface.Previous=null;surface.SweepProgress=1;surface.Rebuild();previousSurface=Session.Track.Snapshot();memory.Last=previousSurface;memory.Pending=null;memory.Heat=Session.Results.Count;MaintenanceFinished?.Invoke();};
+        memory.Marks.Bind((ShaderMaterial)surface.Node.MaterialOverride,arena.Vinyl,(float)Session.Track.Length);
+        fleet.Finished+=()=>{memory.Marks.Grade();surface.Previous=null;surface.SweepProgress=1;surface.Rebuild();previousSurface=Session.Track.Snapshot();memory.Last=previousSurface;memory.Pending=null;memory.Heat=Session.Results.Count;MaintenanceFinished?.Invoke();};
         gate=new();scene.AddChild(gate);gate.Build(Session.Track);revision=Session.Track.Revision;lastHeats=Session.Results.Count;surfaceHeat=lastHeats;previousSurface=memory.Last;
         var drop=new StandardMaterial3D{AlbedoColor=new(.70f,.83f,.90f,.25f),Transparency=BaseMaterial3D.TransparencyEnum.Alpha,ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded};
         rain=new CpuParticles3D{Amount=700,Lifetime=.8,LocalCoords=false,Emitting=false,EmissionShape=CpuParticles3D.EmissionShapeEnum.Box,EmissionBoxExtents=new(20,8,20),Direction=Vector3.Down,Spread=2,InitialVelocityMin=16,InitialVelocityMax=23,Gravity=new(0,-6,0),Mesh=new BoxMesh{Size=new(.008f,.20f,.008f),Material=drop}};scene.AddChild(rain);
@@ -108,10 +114,10 @@ public partial class TrackView : SubViewportContainer
         presented.Add(heat);fleet.Start();CameraMode=4;initialized=false;
     }
     public void SkipMaintenance()=>fleet.Skip();
+    static readonly bool Laptop=OS.GetCmdlineUserArgs().Contains("--laptop");
     public override void _Process(double delta)
     {
         if(Session is null||scene is null)return;
-        var size=GetRect().Size;var resolution=new Vector2I(Math.Max(640,(int)size.X),Math.Max(360,(int)size.Y));if(viewport.Size!=resolution)viewport.Size=resolution;
         bool f=Input.IsPhysicalKeyPressed(Key.F);if(f&&!fHeld)CycleCamera();fHeld=f;refresh+=delta;
         var material=(ShaderMaterial)surface.Node.MaterialOverride;
         bool liveRace=Session.Race is {Complete:false} && !fleet.Active;
@@ -134,7 +140,7 @@ public partial class TrackView : SubViewportContainer
         fleet.Update(delta);var race=Session.Race;gate.Visible=!fleet.Active;gate.UpdateFrom(race);
         if(machines.Count==0||race!=shownRace||grid!=(race?.GridRevision??0))
         {
-            initialized=false;foreach(var m in machines)m.Root.QueueFree();machines.Clear();shownRace=race;grid=race?.GridRevision??0;
+            initialized=false;memory.Marks.ResetPath();foreach(var m in machines){m.Release();m.Root.QueueFree();}machines.Clear();shownRace=race;grid=race?.GridRevision??0;
             var riders=race?.Bikes.Select(b=>b.Starter).ToArray()??new[]{new Starter(9,Session.Home.At(9),"red"),new Starter(1,Session.Away.At(1),"white"),new Starter(10,Session.Home.At(10),"blue"),new Starter(2,Session.Away.At(2),"yellow")};
             foreach(var s in riders)machines.Add(new(scene,s,s.Number>=9?HomeKit:AwayKit));
         }
@@ -142,7 +148,15 @@ public partial class TrackView : SubViewportContainer
         int focusIndex=focus is null?0:race!.Bikes.ToList().IndexOf(focus);
         bool inHelmet=CameraMode==7&&!fleet.Active;
         camera.CullMask=inHelmet?1u:0xfffffu;
-        for(int i=0;i<machines.Count;i++){machines[i].Update(Session.Track,race?.Bikes[i],i,delta,CameraMode,inHelmet?i==focusIndex:OnboardNumber==race?.Bikes[i].Starter.Number);if(fleet.Active)machines[i].Root.Visible=false;}
+        for(int i=0;i<machines.Count;i++){machines[i].Update(Session.Track,race?.Bikes[i],i,delta,CameraMode,memory.Marks,inHelmet?i==focusIndex:OnboardNumber==race?.Bikes[i].Starter.Number);if(fleet.Active)machines[i].Root.Visible=false;}
+        memory.Marks.Flush(delta);
+        if(race is {NeedsRestart:true} && machines.FirstOrDefault(m=>m.FallAge>0) is {} fall){
+            var root=fall.Root;
+            var aim=root.Position-root.GlobalBasis.X.Normalized()*.76f+Vector3.Up*.49f;
+            camera.CullMask=0xfffff;camera.Fov=47;lens.DofBlurFarEnabled=false;
+            camera.Position=aim-root.GlobalBasis.X.Normalized()*6.2f+Vector3.Up*(2.18f+fall.FallAge*.5f)+root.GlobalBasis.Z.Normalized()*(3.25f-fall.FallAge*2);
+            camera.LookAt(aim,Vector3.Up);initialized=false;return;
+        }
         double fd=focus?.Distance??0,fl=focus?.Lane??Session.Track.GridLane(0);var pos=P(Session.Track,fd,fl);var tangent=RideCamera.Along(Session.Track,fd,fl);var outside=new Vector3(-tangent.Z,0,tangent.X);
         Vector3 desired,target;
         if(fleet.Active)
@@ -175,7 +189,13 @@ public partial class TrackView : SubViewportContainer
         else if(CameraMode==5)
         {var rut=Session.Track.Ruts.FirstOrDefault();double d=rut?.Distance??Session.Track.Length*.18;double lane=(rut?.LaneFraction??.62)*Session.Track.WidthAt(d);var p=P(Session.Track,d,lane);var t=(P(Session.Track,d+.1,lane)-p).Normalized();desired=p-t*.50f+new Vector3(-t.Z,0,t.X)*.85f+Vector3.Up*.24f;target=p+t*.20f;}
         else if(CameraMode==6){var body=pos-tangent*(float)RacingSpace.NoseOffset;desired=body-tangent*2+Vector3.Up*2.65f;target=body+Vector3.Up*1.35f;}
-        else{desired=pos+outside*7-tangent*6+Vector3.Up*1.25f;target=pos-tangent*.7f+Vector3.Up*.65f;}
+        else{
+            // Keep the lens on the racing side of the air fence, even at full lock.
+            double behind=fd-6.2;
+            double eyeLane=Math.Min(fl+7,Session.Track.WidthAt(behind)-.92);
+            desired=RideCamera.Anchor(Session.Track,behind,eyeLane)+Vector3.Up*1.72f;
+            target=pos-tangent*.7f+Vector3.Up*.74f;
+        }
         if(CameraMode is 3 or 5 or 6&&!fleet.Active)
         {var offset=desired-target;offset=offset.Rotated(Vector3.Up,orbitYaw)*orbitZoom;offset.Y+=orbitPitch*orbitZoom;desired=target+offset;}
         camera.Fov=inHelmet?81:CameraMode switch{3=>43,5 or 6=>42,2=>52,_=>54};

@@ -11,6 +11,18 @@ void vertex(){
     VERTEX+=NORMAL*.0033*waist*sin(phase);
     NORMAL=normalize(NORMAL-vec3(0.,.17*waist*cos(phase),0.));
 }
+uniform float mud_load=0.;
+float grit(vec2 p){
+    vec3 k=fract(p.xyx*vec3(.1031,.103,.0973));
+    k+=dot(k,k.yzx+33.33);
+    return fract((k.x+k.y)*k.z);
+}
+float spat(vec2 p,float m){
+    vec2 k=floor(p);
+    vec2 r=fract(p)-.2-.60*vec2(grit(k),grit(k+17.));
+    float size=clamp((grit(k+37.)+m*.61-1.)*1.15,0.,.39);
+    return smoothstep(.0,.08,size)*(1.-smoothstep(size,size+.055,length(r*vec2(1.13,.91))));
+}
 void fragment(){
     float u=UV.x, v=UV.y;
     float aa=max(.002,fwidth(v)*1.2);
@@ -38,4 +50,11 @@ void fragment(){
     ROUGHNESS=.54+weave*.055+seams*.08;
     SPECULAR=.27;
     NORMAL_MAP=vec3(.5+.027*weave,.5+folds,1);
+    if(mud_load>.001){
+        float m=sqrt(mud_load);
+        vec2 st=UV*vec2(47.,39.);
+        float coat=max(spat(st,m),spat(st*3.1,m*.93))+.15*m;
+        ALBEDO=mix(ALBEDO,vec3(.085,.051,.029)*(.61+grit(floor(st*5.))),min(.95,coat));
+        ROUGHNESS=mix(ROUGHNESS,.40,min(1.,coat));
+    }
 }

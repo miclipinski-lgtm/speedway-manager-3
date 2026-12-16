@@ -41,6 +41,7 @@ public sealed class Bike(Starter starter,int gate,double form)
     public double TrackLaps {get;set;}
     public double SurfaceFamiliarity {get;set;}=starter.Rider.TrackKnowledge;
     public double RoostEmission {get;set;}
+    public double Mud {get;set;}
     public double RoostLoad {get;set;}
     public double RoostDeceleration {get;set;}
     public Dictionary<int,int> RutLaps {get;}=[];

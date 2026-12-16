@@ -5,6 +5,7 @@ namespace Speedway.Game;
 
 internal sealed class ArenaV2
 {
+    public ShaderMaterial Vinyl {get;private set;}=null!;
     public int AirModules { get; }
     public int Seats { get; }
     readonly TrackState track;
@@ -116,6 +117,9 @@ internal sealed class ArenaV2
                 {
                     vinyl.SetColor(color);
                     vinyl.SetUV(new(i + x, profile[k].Height));
+                    double dist=At((i+x)/AirModules,0);
+                    dist+=Math.Round(((i+x)/AirModules-dist/track.Length))*track.Length;
+                    vinyl.SetUV2(new((float)(dist/track.Length),profile[k].Height/1.3f));
                     vinyl.AddVertex(Pad(x, k));
                 }
                 for (int k = 0; k + 1 < profile.Length; k++)
@@ -152,7 +156,7 @@ internal sealed class ArenaV2
             Quad(curb,p,p+Vector3.Down*.2f,q+Vector3.Down*.2f,q,dirt);
         }
         var pad = new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/stadium_vinyl.gdshader") };
-        Finish(vinyl, pad);
+        Vinyl=pad;Finish(vinyl, pad);
         Finish(curb, new StandardMaterial3D { VertexColorUseAsAlbedo = true, Roughness=.85f, CullMode=BaseMaterial3D.CullModeEnum.Disabled });
         Finish(wire, new ShaderMaterial { Shader = GD.Load<Shader>("res://Shaders/stadium_fence.gdshader") });
     }

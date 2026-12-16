@@ -10,16 +10,21 @@ internal sealed class SpeedwayMachine
     readonly List<(Node3D Node,float Radius)> wheels=[];
     readonly RacingKit rider;
     readonly Label3D number;
-    readonly CpuParticles3D roost, dust;
+    readonly CpuParticles3D dust;
+    readonly ShalePlume plume;
+    public void Release()=>plume.Release();
     static ImageTexture? puff;
     readonly Starter starter;
     readonly List<GeometryInstance3D> headParts=[];
+    readonly Node3D body=new();
+    public float FallAge {get;private set;}
+    public const float FallDuration=2.1f;
     float smoothLean,pitch,plumeAge;
     readonly StandardMaterial3D haze;
     public float ShownLean=>smoothLean;
     public SpeedwayMachine(Node3D scene,Starter s,TeamKit kit)
     {
-        starter=s;Root.Name="Machine_"+s.Number;Root.Scale=Vector3.One*(float)RacingSpace.ModelScale;scene.AddChild(Root);Root.AddChild(Lean);Lean.AddChild(Fork);Lean.AddChild(Torso);
+        starter=s;Root.Name="Machine_"+s.Number;Root.Scale=Vector3.One*(float)RacingSpace.ModelScale;scene.AddChild(Root);Root.AddChild(Lean);Lean.AddChild(Fork);Lean.AddChild(body);body.AddChild(Torso);
         StandardMaterial3D frame=Geo.Paint(kit.Primary,.33f,.35f),accent=Geo.Paint(kit.Secondary,.46f),dark=Geo.Paint("192028",.73f),rubber=Geo.Paint("10151a",.92f),metal=Geo.Paint("a7b3bb",.28f,.82f),alloy=Geo.Paint("687782",.46f,.76f),gold=Geo.Paint("b49b63",.35f,.72f);
         accent.CullMode=BaseMaterial3D.CullModeEnum.Disabled;
         rearWheel=Wheel(Lean,SpeedwayWheels.RearAxle,false);
@@ -80,7 +85,7 @@ internal sealed class SpeedwayMachine
         FactoryBodywork.Build(Lean,handlebars,Fork,kit,s);
         // Handlebars, left clutch lever, twin throttle cables and kill-switch lanyard.
         Geo.Curve(handlebars,[new(-.34f,1.0f,-.47f),new(-.22f,1.01f,-.54f),new(-.08f,.97f,-.49f),new(.08f,.97f,-.49f),new(.22f,1.01f,-.54f),new(.34f,1.0f,-.47f)],.015f,metal);
-        foreach(float side in new[]{-1f,1f})Geo.Tube(handlebars,new(side*.24f,1.01f,-.51f),new(side*.35f,1.0f,-.46f),.025f,rubber);
+        
         Geo.Curve(handlebars,[new(-.24f,1.0f,-.52f),new(-.12f,.86f,-.42f),new(-.15f,.54f,.10f)],.003f,rubber);
         Geo.Curve(handlebars,[new(.28f,1.0f,-.51f),new(.12f,.87f,-.26f),new(.05f,.68f,.03f)],.003f,rubber);
         Geo.Tube(Lean,new(.11f,.36f,.24f),new(.26f,.36f,.24f),.015f,metal);
@@ -88,15 +93,13 @@ internal sealed class SpeedwayMachine
         Geo.Curve(Lean,[new(.17f,.332f,.29f),new(.23f,.332f,.32f),new(.253f,.35f,.35f),new(.254f,.394f,.36f)],.012f,alloy);
         Geo.Merge(handlebars);Geo.Merge(cylinder);Geo.Merge(Lean);Geo.Merge(Fork);
         head=new Node3D();Torso.AddChild(head);
-        rider=new RacingKit(Lean,Torso,head,s,kit);
+        rider=new RacingKit(body,Torso,head,s,kit);
         var helmet=Geo.Paint(s.Helmet switch{"red"=>"da3d36","blue"=>"2668cb","yellow"=>"f0c743",_=>"eff0e6"},.25f);
         RiderFinish.Helmet(head,helmet,kit);
 
         Geo.Merge(head);headParts.AddRange(Torso.GetChildren().OfType<GeometryInstance3D>());headParts.AddRange(head.GetChildren().OfType<GeometryInstance3D>());
         number=new Label3D{Text=s.Number.ToString(),FontSize=56,PixelSize=.010f,Position=new(0,2.0f,0),Billboard=BaseMaterial3D.BillboardModeEnum.Enabled,Modulate=helmet.AlbedoColor,OutlineSize=10,Layers=4};Root.AddChild(number);
-        var dirt=new StandardMaterial3D{AlbedoColor=new(.24f,.19f,.14f,.45f),Transparency=BaseMaterial3D.TransparencyEnum.Alpha,ShadingMode=BaseMaterial3D.ShadingModeEnum.Unshaded};
-        roost=new CpuParticles3D{Position=new(0,.23f,.95f),Amount=220,Lifetime=.65,Emitting=false,LocalCoords=false,Direction=new(0,.35f,1),Spread=18,InitialVelocityMin=3,InitialVelocityMax=11,Gravity=new(0,-6,0),ScaleAmountMin=.008f,ScaleAmountMax=.03f,Mesh=new SphereMesh{Radius=1,Height=2,RadialSegments=5,Rings=2,Material=dirt}};Root.AddChild(roost);
-        roost.CastShadow=GeometryInstance3D.ShadowCastingSetting.Off;
+        plume=new ShalePlume(scene,s.Number);
         if(puff==null)
         {
             using var image=Image.CreateEmpty(64,64,false,Image.Format.Rgba8);
@@ -149,7 +152,7 @@ internal sealed class SpeedwayMachine
     }
     // Physics tracks the nose. On a bank the sliding rear wheel can be over
     // two metres across the track from the nose, well below its elevation.
-    static float Ground(TrackState t, RacingSpace.Pose pose, double distance, double lane, float axleZ)
+    static float Ground(TrackState t, RacingSpace.Pose pose, double distance, double lane, float axleZ,out double d,out double l)
     {
         var point=pose.Root-pose.Forward*((float)RacingSpace.ModelScale*axleZ);
         for(int i=0;i<2;i++)
@@ -163,12 +166,49 @@ internal sealed class SpeedwayMachine
             distance+=.1*(dx*across.Z-dz*across.X)/det;
             lane+=.1*(dz*along.X-dx*along.Z)/det;
         }
-        return ReliefSurface.Height(t,distance,lane);
+        d=distance;l=lane;return ReliefSurface.Height(t,distance,lane);
     }
-    public void Update(TrackState t,Bike? bike,int gate,double dt,int cameraMode,bool onboard)
+    void Slide(TrackState t,Bike b,float dt)
     {
+        float age=FallAge, u=age/FallDuration;
+        float drop=Mathf.SmoothStep(0,.52f,age),split=Mathf.SmoothStep(.07f,.88f,age);
+        float speed=Mathf.Clamp((float)b.Speed,0,34);
+        // Follow the curved banking with a decelerating visual proxy. Physics stays at the incident.
+        double d=b.Distance-1.54+speed*.43*(2*u-u*u)/t.PathFactor(b.Distance,b.Lane);
+        double lane=Math.Clamp(b.Lane-.85*drop,1.3,t.WidthAt(d)-1.12);
+        var ground=t.Position(d,lane,false);
+        Root.Position=new(ground.X,ReliefSurface.Height(t,d,lane)+.01f,ground.Z);
+        var forward=RideCamera.Along(t,d,lane);
+        Root.LookAt(Root.Position+forward);
+        float hit=Mathf.Max(0,age-.45f);
+        float bounce=Mathf.Abs(Mathf.Sin(hit*16))*Mathf.Exp(-hit*5);
+        Lean.Position=Vector3.Up*(.27f*drop+.16f*bounce);
+        Lean.Rotation=new(.08f*bounce,(float)-b.SlipAngle*(1-drop)+.68f*split,Mathf.Lerp((float)RacingSpace.VisualLean(b.Lean),1.53f,drop)-.24f*bounce);
+        Fork.Rotation=new(0,-.55f*drop,0);
+        foreach(var (wheel,radius) in wheels)wheel.RotateX(-speed*dt*(1-u)/radius);
+        // Interpolate from the seated rig to a separate, rolling body in track space.
+        float roll=Mathf.SmoothStep(.38f,1.42f,age);
+        var basis=new Basis(Vector3.Up,-.42f+.79f*split)*new Basis(Vector3.Right,-1.47f)*new Basis(Vector3.Up,roll*Mathf.Tau);
+        var hips=new Vector3(-1.47f*split,.19f+.18f*bounce+.11f*Mathf.Sin(roll*Mathf.Pi),.17f+1.6f*split);
+        var pose=new Transform3D(basis,hips);
+        body.Transform=Lean.Transform.AffineInverse()*Lean.Transform.InterpolateWith(pose,Mathf.SmoothStep(.03f,.59f,age));
+        rider.Pose(b,smoothLean,dt,0,false);
+        rider.Fall(Mathf.SmoothStep(.02f,.58f,age),roll);
+        foreach(var part in headParts)part.Layers=1;
+        number.Visible=false;
+        dust.Emitting=u<.8f;dust.Color=new Color(.69f,.5f,.34f,.78f*(1-u));
+        haze.AlbedoColor=new Color(.74f,.59f,.42f,.9f);
+        Root.Visible=!b.RemovedFromTrack||age<FallDuration;
+    }
+    public void Update(TrackState t,Bike? bike,int gate,double dt,int cameraMode,TrackImprints marks,bool onboard)
+    {
+        if(bike is {Fell:true}){
+            FallAge=Math.Min(FallDuration,FallAge+(float)dt);
+            Slide(t,bike,(float)dt);
+            return;
+        }
         double d=bike?.Distance??0,lane=bike?.Lane??t.GridLane(gate);var b=bike??new Bike(starter,gate,1){Lane=lane};var pose=RacingSpace.GetPose(t,b);
-        float front=Ground(t,pose,d,lane,SpeedwayWheels.FrontAxle.Z),rear=Ground(t,pose,d,lane,SpeedwayWheels.RearAxle.Z);
+        float front=Ground(t,pose,d,lane,SpeedwayWheels.FrontAxle.Z,out _,out _),rear=Ground(t,pose,d,lane,SpeedwayWheels.RearAxle.Z,out double rd,out double rl);
         float targetPitch=Mathf.Clamp(Mathf.Atan2(front-rear,1.33f*(float)RacingSpace.ModelScale),-.12f,.12f);
         pitch=Mathf.Lerp(pitch,targetPitch,1-Mathf.Exp(-(float)dt*28));
         Root.Position=new(pose.Root.X,(front+rear)*.5f+.003f,pose.Root.Y);var f=new Vector3(pose.Forward.X,0,pose.Forward.Y);Root.LookAt(Root.Position+f);Root.RotateObjectLocal(Vector3.Right,pitch);
@@ -179,15 +219,20 @@ internal sealed class SpeedwayMachine
         rider.Pose(bike,smoothLean,(float)dt,steering,onboard && cameraMode==7);
         foreach(var (wheel,radius) in wheels)wheel.RotateX((float)(-(bike?.Speed??0)*dt/radius));
         foreach(var part in headParts)part.Layers=onboard?2u:1u;number.Visible=cameraMode is 0 or 1;
-        float mass=(float)(bike?.RoostEmission??0);roost.Emitting=bike is {Speed:>4,Fell:false,Excluded:false,RemovedFromTrack:false,FinishTime:null};roost.InitialVelocityMax=5+mass*8;roost.ScaleAmountMax=.012f+mass*.052f;
-        dust.Emitting=roost.Emitting;
+        float mass=(float)(bike?.RoostEmission??0);
+        float wet=Mathf.SmoothStep(.23f,.65f,(float)t.Sample(rd,rl).Moisture);
+        var foot=t.Position(rd,rl,false);
+        if(bike is {Speed:>4,Fell:false,RemovedFromTrack:false,Excluded:false,FinishTime:null})marks.Wheel(bike,t,rd,rl);
+        plume.Step(t,bike,new(foot.X,rear+.047f,foot.Z),-f,(float)dt,wet,marks);
+        rider.Soil((float)b.Mud);
+        dust.Emitting=mass>.02f&&wet<.86f;
         // Don't display the particle buffer until every initial slot has
         // spawned at a real position on the circuit.
         plumeAge=dust.Emitting?plumeAge+(float)dt:0;
         if(plumeAge<.94f || haze.AlbedoColor.A<1)
             haze.AlbedoColor=new Color(.741f,.58f,.427f,Mathf.SmoothStep(.61f,.9f,plumeAge));
         float load=Mathf.Clamp(.18f+mass*1.1f+.24f*(float)Math.Abs(bike?.SlipAngle??0),0,1);
-        dust.Color=new(1,1,1,load*(1-.86f*(float)(t.Weather?.Current.Rain??0)));
+        dust.Color=new(1,1,1,load*.64f*(1-wet)*(1-wet)*(1-.86f*(float)(t.Weather?.Current.Rain??0)));
         Root.Visible=bike is null||!bike.RemovedFromTrack&&(!bike.Excluded||bike.Fell);
     }
 }

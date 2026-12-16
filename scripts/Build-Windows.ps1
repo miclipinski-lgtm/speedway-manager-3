@@ -1,4 +1,4 @@
-param([switch]$Preview)
+param([switch]$Preview,[switch]$Laptop)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $engine = Join-Path $root 'work/Godot'
@@ -18,7 +18,8 @@ $stage = New-Item -ItemType Directory "$root/work/package-$([guid]::NewGuid())"
 $game = New-Item -ItemType Directory "$stage/game3"
 $profile = New-Item -ItemType Directory "$stage/test-profile"
 $archive = "$out/Speedway-Manager-3-Windows-x64.zip"
-if ($Preview) { $archive = "$out/Zuzelek-3.3-Windows-x64.zip" }
+if ($Preview) { $archive = "$out/Zuzelek-3.4-Windows-x64.zip" }
+if ($Laptop) { $archive = "$out/Zuzelek-3.4.1-Laptop.zip" }
 function Run-Godot([string[]]$Arguments) {
     # The console executable waits for the engine and forwards its exit code.
     & "$stage/Godot/Godot_v4.7.2-stable_mono_win64_console.exe" @Arguments
@@ -52,7 +53,16 @@ try {
     Run-Godot @('--headless','--path',$game.FullName,'--','--manager-smoke')
     # Only game assets and redistributables are added to the archive.
     $tempZip = "$stage/windows.zip"
-    & tar.exe -a -cf $tempZip -C $stage.FullName Graj.cmd Jazda-3D.cmd game3 Godot dotnet Godot-LICENSE.txt
+    if ($Laptop) {
+        $files=New-Item -ItemType Directory "$stage/Pliki"
+        foreach ($part in 'game3','Godot','dotnet','Godot-LICENSE.txt','Graj.cmd'){
+            Move-Item -LiteralPath (Join-Path $stage.FullName $part) -Destination $files.FullName
+        }
+        Copy-Item "$PSScriptRoot/START.cmd" $stage
+        & tar.exe -a -cf $tempZip -C $stage.FullName START.cmd Pliki
+    } else {
+        & tar.exe -a -cf $tempZip -C $stage.FullName Graj.cmd Jazda-3D.cmd game3 Godot dotnet Godot-LICENSE.txt
+    }
     if ($LASTEXITCODE -ne 0) { throw 'ZIP creation failed' }
     Move-Item -Force -LiteralPath $tempZip -Destination $archive
     Write-Output $archive
@@ -66,4 +76,3 @@ try {
         Remove-Item -LiteralPath $resolved -Recurse -Force
     }
 }
-

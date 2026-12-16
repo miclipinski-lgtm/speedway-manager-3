@@ -97,26 +97,48 @@ public partial class FactoryBodywork : Node2D
             new(-.289f,1.042f,-.577f),new(-.357f,1.037f,-.55f),new(-.408f,1.027f,-.545f)],.007f,nickel);
         Geo.Sphere(bars,new(.013f,.012f,.013f),new(-.408f,1.027f,-.545f),nickel);
         Geo.Tube(bars,new(-.248f,1.012f,-.547f),new(-.248f,1.054f,-.547f),.011f,brass,6);
-        Geo.Tube(bars,new(-.228f,1.016f,-.542f),new(.228f,1.016f,-.542f),.012f,nickel);
-        Geo.Tube(bars,new(-.149f,1.016f,-.542f),new(.149f,1.016f,-.542f),.041f,carbon,36);
+        // Contoured front apron with bound edges, leaving the upper yoke exposed.
+        var white=Geo.Paint("f2f1e7",.56f);
+        var red=Geo.Paint("eb3816",.39f);
+        var black=Geo.Paint("101418",.76f);
+        Geo.Box(bars,new(.212f,.061f,.047f),new(0,1.017f,-.557f),carbon,.016f);
+        Geo.Box(bars,new(.22f,.008f,.041f),new(0,1.046f,-.556f),trim,.003f);
+        Geo.Text(bars,"ŻUŻELEK",new(0,1.026f,-.53f),.032f,new("fffbec"),new(-.45f,0,0));
         foreach(int side in new[]{-1,1})
         {
-            float x=.145f*side;
-            Geo.Tube(bars,new(x,1.016f,-.542f),new(x+.009f*side,1.016f,-.542f),.042f,trim);
-            Geo.Box(bars,new(.048f,.073f,.059f),new(side*.078f,.967f,-.486f),nickel,.013f);
-            Geo.Tube(bars,new(side*.078f,.997f,-.486f),new(side*.078f,1.011f,-.486f),.0125f,carbon,6);
-            Geo.Tube(bars,new(side*.236f,1.011f,-.53f),new(side*.267f,1.01f,-.517f),.038f,carbon);
-            Geo.Tube(bars,new(side*.265f,1.01f,-.517f),new(side*.274f,1.01f,-.514f),.044f,trim);
-            Geo.Tube(bars,new(side*.33f,1.005f,-.493f),new(side*.394f,1f,-.461f),.022f,carbon);
-            Geo.Tube(bars,new(side*.393f,1f,-.461f),new(side*.403f,1f,-.456f),.023f,nickel);
-            var cable=Enumerable.Range(0,19).Select(i=>{
-                float t=i/18f;
-                return new Vector3(side*(.246f-.219f*t),1.032f+.102f*Mathf.Sin(Mathf.Pi*t)-.108f*t,-.55f-.106f*t);
+            float x=side*.144f;
+            var wing=Geo.Box(bars,new(.115f,.080f,.024f),new(x,.994f,-.566f),enamel,.011f);
+            wing.Rotation=new(.18f,.15f*side,-.34f*side);
+            Geo.Curve(bars,[new(.08f*side,1.045f,-.547f),new(.116f*side,1.036f,-.545f),new(.185f*side,1.009f,-.557f),new(.193f*side,.937f,-.557f),new(.143f*side,.943f,-.547f),new(.093f*side,.978f,-.536f)],.003f,white);
+            for(int j=0;j<3;j++)
+                Geo.Box(bars,new(.009f,.041f,.004f),new((.126f+j*.018f)*side,.995f-.007f*j,-.548f),trim,.001f).Rotation=new(.12f,.15f*side,-.69f*side);
+            Geo.Box(bars,new(.043f,.068f,.063f),new(side*.078f,.974f,-.487f),cast,.008f);
+            foreach(float z in new[]{-.508f,-.467f}){
+                Geo.Tube(bars,new(side*.078f,1.007f,z),new(side*.078f,1.016f,z),.0105f,nickel,6);
+                Geo.Tube(bars,new(side*.078f,1.016f,z),new(side*.078f,1.017f,z),.005f,black,6);
+            }
+            Vector3 Grip(float u)=>new(side*(.21f+u*.195f),1.013f-.013f*u,-.537f+.083f*u);
+            Geo.Tube(bars,Grip(-.17f),Grip(.36f),.014f,enamel);
+            Geo.Tube(bars,Grip(.12f),Grip(.29f),.028f,cast);
+            Geo.Tube(bars,Grip(.29f),Grip(.98f),.021f,black);
+            for(int j=0;j<28;j++)Geo.Tube(bars,Grip(.30f+j*.024f),Grip(.31f+j*.024f),.022f,carbon,18);
+            Geo.Tube(bars,Grip(.29f),Grip(.31f),.037f,trim);
+            Geo.Tube(bars,Grip(.98f),Grip(1),.023f,nickel);
+            foreach(float u in new[]{.12f,.24f})Geo.Tube(bars,Grip(u),Grip(u+.014f),.029f,nickel);
+            var cable=Enumerable.Range(0,25).Select(i=>{
+                float t=i/24f;
+                return new Vector3(side*(.245f-.282f*t),1.032f+(.089f+.017f*side)*Mathf.Sin(Mathf.Pi*t)-.108f*t,-.55f-.106f*t);
             }).ToArray();
-            Geo.Curve(bars,cable,.0045f,carbon);
+            Geo.Curve(bars,cable,.004f,black);
+            Geo.Tube(bars,cable[0],cable[2],.008f,nickel,8);
+            for(int j=2;j<5;j++)Geo.Tube(bars,cable[j],cable[j+1],.0058f,j==3?carbon:brass,12);
         }
-        Geo.Box(bars,new(.029f,.014f,.023f),new(.249f,1.049f,-.525f),Geo.Paint("e9341a",.32f),.005f);
-        Geo.Text(bars,"TORQ",new(0,1.045f,-.51f),.046f,new("f0eee3"),new(-.78f,0,0));
+        Geo.Box(bars,new(.037f,.031f,.04f),new(.235f,1.036f,-.522f),black,.006f);
+        Geo.Tube(bars,new(.235f,1.049f,-.522f),new(.235f,1.063f,-.522f),.014f,red,20);
+        Geo.Curve(bars,Enumerable.Range(0,85).Select(i=>{
+            float t=i/84f;
+            return new Vector3(.231f+.085f*t+.007f*Mathf.Cos(68*t),1.06f-.052f*t-.05f*Mathf.Sin(3.14f*t)+.007f*Mathf.Sin(68*t),-.516f+.122f*t);
+        }).ToArray(),.0022f,red);
         // Hinge arms and a flexible rubber skirt behind the rear contact patch.
         foreach(float side in new[]{-.065f,.065f})
         {

@@ -31,14 +31,20 @@ public sealed partial class RaceSimulation
             Math.Clamp(b.Speed/24,0,1.4)*Math.Max(.045,Track.RoostMass(b.Distance,b.Lane)*(.25+.75*b.Throttle)*(.55+b.Slip)):0;
         foreach(var target in Bikes.Where(x=>!x.Fell&&!x.Excluded&&x.FinishTime is null))
         {
-            double exposure=0;var point=RacingSpace.GetPose(Track,target).Anchor;
+            double exposure=0,deposit=0;var point=RacingSpace.GetPose(Track,target).Anchor;
             foreach(var source in Bikes.Where(x=>x!=target&&x.RoostEmission>0))
             {
                 var pose=RacingSpace.GetPose(Track,source);var delta=point-pose.Root;
                 double behind=-Vector2.Dot(delta,pose.Forward),side=Math.Abs(Vector2.Dot(delta,pose.Right));
                 double width=.45+Math.Max(0,behind)*.20;
-                if(behind is >.6 and <11&&side<width)exposure+=source.RoostEmission*Math.Exp(-behind/5)*(1-side/width);
+                if(behind is >.6 and <11&&side<width){
+                    double amount=source.RoostEmission*Math.Exp(-behind/5)*(1-side/width);
+                    double wet=Math.Clamp((Track.Sample(source.Distance,source.Lane).Moisture-.20)/.46,0,1);
+                    exposure+=amount;
+                    deposit+=amount*(.12+wet*1.72);
+                }
             }
+            target.Mud=1-(1-target.Mud)*Math.Exp(-StepSeconds*deposit);
             target.RoostLoad+=(Math.Min(1.5,exposure)-target.RoostLoad)*Math.Min(1,StepSeconds*4);
             target.RoostDeceleration=target.RoostLoad*1.7;
         }
