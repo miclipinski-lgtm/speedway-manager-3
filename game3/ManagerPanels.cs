@@ -148,7 +148,7 @@ public partial class Main
             nav.AddChild(ActionButton("Karty zawodników",()=>Jump("ProgramRostersHeading")));
         }
         else popup=ManagerPopup("Program zawodów · "+fixture.Round+". kolejka",out box,1130,780);
-        box.AddChild(Text("PROGRAM MECZOWY / SEZON 2027",12,Accent));
+        box.AddChild(Text((handlingTest?"TEST JAZDY / KOPIA KARIERY   -   ":"")+$"PROGRAM MECZOWY / SEZON {m.Home.Year}",12,Accent));
         box.AddChild(Text(career.Club(fixture.HomeId).Name,24));box.AddChild(Text($"{m.HomeScore} : {m.AwayScore}     {career.Club(fixture.AwayId).Name}",25,Accent));
         ManagerText(box,$"{fixture.Stage} · kolejka {fixture.Round} · zestaw pól {m.Set} · model {archived?.SimulationVersion??m.SimulationVersion}. A przy krawężniku. KSM z ligi i sezonu wskazanego w profilu, bez przeliczników ligowych.");
         if(archived is null)ManagerText(box,$"STADION: {ClubVenues.Find(fixture.HomeId)?.Mark??career.Club(fixture.HomeId).Name} · {m.Track.Length:0.#} m · prosta {m.Track.Width:0.#} m / łuki {m.Track.BendWidth:0.#} i {m.Track.SecondBendWidth:0.#} m · twardość {m.Track.Compaction.Cast<double>().Average():P0} · koleiny: {m.Track.Ruts.Count}. Stan nawierzchni jest modelem gry.",14,Muted);

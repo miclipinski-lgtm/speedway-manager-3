@@ -115,6 +115,8 @@ public static class CareerFiles
             state.Notices.Add("Aktualizacja 0.13.1: zachowano kadry, umowy, finanse i rozegrane mecze. Dodano chronologiczne karty RT/ZZ, statystyki ligi, plan play-off i przygotowania rywali. Nowy model ścieżek działa od następnego biegu; historia pozostaje historyczna.");
             state.SimulationVersion=RaceSimulation.Version;
         }
+        // The riding model changed without any schema or historical result changes.
+        if(state.SimulationVersion is "0.13.1-lines-and-playoffs" or "0.14.0-bend-test")state.SimulationVersion=RaceSimulation.Version;
         // Old home tracks acquire the player's wider bends for the next meeting. Active matches keep their geometry.
         if(state.HomeTrack is {VenueId:"prototype"} oldTrack)
         {

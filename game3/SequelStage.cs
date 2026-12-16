@@ -172,6 +172,7 @@ public partial class Main
             ?"Trzymaj ↑. Gdy taśma pójdzie w górę, naciśnij W. Wcześniejszy start oznacza wykluczenie."
             :"Trzymaj ↑ lub W przed startem. Motocykl ruszy po podniesieniu taśmy.";
         Notice(start+"\n\n← / →    Złożenie motocykla. Zacznij skręcać w lewo przed łukiem i prowadź krótkimi korektami. Na wyjściu prostuj motocykl."+
+            "\n\nPo puszczeniu strza\u0142ek kierunku motocykl stabilizuje si\u0119 na prostej. Gdy rywal zamyka kraw\u0119\u017cnik, pomaga wcze\u015bniej si\u0119 z\u0142o\u017cy\u0107 i odj\u0105\u0107 gaz. Tw\u00f3j skr\u0119t ma pierwsze\u0144stwo."+
             "\n\nV    Kask / pościg          F    Zmiana kamery\nM    Dźwięk                   Spacja    Pauza i opcje biegu");
     }
 

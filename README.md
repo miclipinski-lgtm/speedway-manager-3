@@ -4,6 +4,10 @@ Poprowadź własny klub żużlowy. Zbuduj skład, podpisuj kontrakty, przygotuj 
 
 ![Motocykl na torze w Speedway Manager 3](docs/wyscig.jpg)
 
+## Zatwierdzona baza fizyki jazdy i składania w łuk
+
+**0.14.0-bend** to wersja przyjęta do dalszej pracy nad prowadzeniem motocykli. Pazder, zacznij od tego modelu. [Opis fizyki, testy i zgodność zapisów](docs/Fizyka.md).
+
 ## 3.4.1
 
 * Koleiny, nierówna nawierzchnia, mokra szpryca i ślady na bandzie oraz strojach.

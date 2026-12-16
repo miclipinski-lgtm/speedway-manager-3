@@ -17,10 +17,11 @@ public partial class Main
     private ReserveKind managerReserveKind;
     private bool managerBusy;
     bool PlayerIsHome=>career!.State.Fixtures.Single(x=>x.Id==career.State.ActiveFixtureId).HomeId==career.State.PlayerClubId;
+    readonly bool handlingTest=OS.GetCmdlineUserArgs().Contains("--handling-test");
     void LoadCareer()
     {
         registry=RosterRegistry.Load(ProjectSettings.GlobalizePath("res://Data/rosters-2026.json"));
-        savePath=ProjectSettings.GlobalizePath("user://career-2027.json");
+        savePath=ProjectSettings.GlobalizePath(handlingTest?"user://career-test.json":"user://career-2027.json");
         if(OS.GetCmdlineUserArgs().Contains("--manager-smoke")||OS.GetCmdlineUserArgs().Contains("--capture-manager"))
         {savePath=System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"),"../work/manager-preview.json"));return;}
         if(System.IO.File.Exists(savePath))

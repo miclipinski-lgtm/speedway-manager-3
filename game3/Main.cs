@@ -42,6 +42,11 @@ public partial class Main : Control
         if(OS.GetCmdlineUserArgs().FirstOrDefault(x=>x.StartsWith("--check-transition=")) is {} test){
             try{CheckSeasonTransition(test.Split('=',2)[1]);GetTree().Quit();}catch(Exception ex){GD.PrintErr(ex);GetTree().Quit(1);}return;
         }
+        if(OS.GetCmdlineUserArgs().Contains("--handling-checks")){
+            SetProcess(false);
+            try{HandlingChecks();GetTree().Quit();}catch(Exception e){GD.PrintErr(e);GetTree().Quit(1);}
+            return;
+        }
         if(OS.GetCmdlineUserArgs().Contains("--career-balance-audit"))
         {int result=Speedway.Checks.CareerBalanceAudit.Run(System.IO.Path.GetFullPath(System.IO.Path.Combine(ProjectSettings.GlobalizePath("res://"),"..")));SetProcess(false);GetTree().Quit(result);return;}
         if(OS.GetCmdlineUserArgs().Contains("--race-core-checks"))
@@ -82,7 +87,16 @@ public partial class Main : Control
             if(OS.GetCmdlineUserArgs().Contains("--ride-camera-checks")){
                 CheckRideCamera();SetProcess(false);GetTree().Quit();return;
             }
-            LoadCareer();BuildShell();if(smoke)ShowMarket();else if(OS.GetCmdlineUserArgs().Length==0)ShowSequelWelcome();else ShowCareer();
+            LoadCareer();BuildShell();
+            if(handlingTest){
+                GetWindow().Title="\u017bu\u017celek | TEST JAZDY - kopia kariery";
+                if(career is null)throw new InvalidOperationException(loadError??"Brak testowego zapisu kariery");
+                if(career.State.ActiveMatch!=null){
+                    session=career.BeginMatch();practice=false;careerMatch=true;
+                    ShowManagerProgram(null,true);
+                    GD.Print($"TEST_RESUME {session.Heat} {session.HomeScore}-{session.AwayScore} {session.SimulationVersion}");
+                }else ShowCareer();
+            }else if(smoke)ShowMarket();else if(OS.GetCmdlineUserArgs().Length==0)ShowSequelWelcome();else ShowCareer();
             if(OS.GetCmdlineUserArgs().Contains("--v2-checks"))RunSequelChecks();
             if(OS.GetCmdlineUserArgs().Any(a=>a.StartsWith("--v2-shot=")))PrepareSequelShot();
             if(OS.GetCmdlineUserArgs().Contains("--capture-manager"))PrepareManagerPreview();

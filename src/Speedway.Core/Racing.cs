@@ -47,6 +47,8 @@ public sealed class Bike(Starter starter,int gate,double form)
     public Dictionary<int,int> RutLaps {get;}=[];
     public int RutHits {get;set;}
     public double RutDisturbance {get;set;}
+    internal double ClosingPressure,LineFraction;
+    public double ClosingResponse=>ClosingPressure;
     public bool RemovedFromTrack {get;set;}
 }
 // Steering is rider lean input: -1 left, +1 right. It never translates the bike directly.
@@ -67,7 +69,7 @@ public record RaceFinish(int Number,string RiderId,int Place,int Points,bool Fel
 
 public sealed partial class RaceSimulation
 {
-    public const string Version="0.13.1-lines-and-playoffs";
+    public const string Version="0.14.0-bend";
     public const double StepSeconds=1.0/60;
     public const double MaxLean=1.15;
     private readonly RaceRandom random;
@@ -138,6 +140,8 @@ public sealed partial class RaceSimulation
         var order=Bikes.OrderByDescending(b=>b.Distance).ToArray();
         var previousDistances=Bikes.ToDictionary(b=>b.Starter.Number,b=>b.Distance);
         ApplyRoost();
+        // Evaluate from the same pre-step positions for the whole field.
+        foreach(var bike in order)ReadClosingLine(bike,order);
         foreach(var bike in order)
         {
             bike.ContactSeconds=Math.Max(0,bike.ContactSeconds-StepSeconds);
@@ -156,22 +160,7 @@ public sealed partial class RaceSimulation
             double grip=Track.Grip(bike.Distance,bike.Lane);
             double radius=Track.LocalRadius(bike.Distance,bike.Lane),width=Track.WidthAt(bike.Distance);
             double referenceYaw=Track.InCorner(bike.Distance)?bike.Speed/radius:0;
-            double targetLean;
-            if(manual)targetLean=-Math.Clamp(control!.Steering,-1,1)*MaxLean;
-            else
-            {
-                bike.TargetLane=AiLane(bike,order);
-                double desiredHeading=Math.Clamp((bike.TargetLane-bike.Lane)*.13,-.32,.32);
-                if(desiredHeading>0)desiredHeading*=Math.Clamp((width-RacingSpace.LaneBounds(Track,bike).Max)/1.6,0,1);
-                double outerRoom=width-RacingSpace.LaneBounds(Track,bike).Max;
-                if(bike.Speed*Math.Max(0,Math.Sin(bike.Heading))*1.4>Math.Max(0,outerRoom-1.1))
-                {desiredHeading=Math.Min(desiredHeading,-.26);bike.Throttle=0;}
-                double lookDistance=bike.Distance+bike.Speed*.9,lookLane=Math.Clamp(bike.Lane+bike.Speed*Math.Sin(bike.Heading)*.9,.5,Track.WidthAt(bike.Distance+bike.Speed*.9)-.5);
-                if(Track.InCorner(lookDistance)&&bike.Speed>CornerSpeed(bike,lookDistance,lookLane)+.5)bike.Throttle=0;
-                double yaw=referenceYaw-(desiredHeading-bike.Heading)*2.8;
-                if(!Track.InCorner(bike.Distance)&&Track.InCorner(bike.Distance+bike.Speed*.18))yaw+=bike.Speed/radius*.55;
-                targetLean=Math.Clamp(Math.Atan(yaw*Math.Max(4,bike.Speed)/9.81),-MaxLean,MaxLean);
-            }
+            double targetLean=manual?RiderLean(bike,control!):ComputerLean(bike,order,width,radius);
             bike.RollVelocity+=(targetLean-bike.Lean)*58*StepSeconds-bike.RollVelocity*13*StepSeconds;
             bike.Lean=Math.Clamp(bike.Lean+bike.RollVelocity*StepSeconds,-MaxLean,MaxLean);
             double requestedLateral=9.81*Math.Tan(bike.Lean);
@@ -191,7 +180,7 @@ public sealed partial class RaceSimulation
             double scrub=Math.Max(0,(Math.Abs(requestedLateral)-requiredLateral)/lateralCapacity-.25);
             double turn=Math.Clamp(Math.Abs(requestedLateral)/14,0,1);
             double slipTarget=Math.Sign(requestedLateral)*Math.Min(.88,
-                (turn*(.10+.14*throttle)+.22*scrub+.22*overload+.20*Math.Abs(bike.Heading))
+                (turn*(.10+.14*throttle+.07*bike.ClosingPressure)+.22*scrub+.22*overload+.20*Math.Abs(bike.Heading))
                 *Math.Clamp(bike.Speed/10,0,1));
             bike.SlipAngle+=(slipTarget-bike.SlipAngle)*5*StepSeconds;
             bike.Slip=Math.Clamp(Math.Abs(bike.SlipAngle)/.88,0,1);
@@ -268,6 +257,14 @@ public sealed partial class RaceSimulation
         {
             double preview=bike.Distance+24,lane=1+fraction*(Track.WidthAt(bike.Distance)-2),aheadLane=lane/Track.WidthAt(bike.Distance)*Track.WidthAt(preview);
             double value=LinePace(bike,lane/Track.WidthAt(bike.Distance))-Math.Abs(lane-bike.Lane)*.08;
+            if(bike.NextLineChoice>0&&Math.Abs(lane-bike.TargetLaneFraction*Track.WidthAt(bike.Distance))<.5)value+=.27;
+            // Plan the next crossing early enough to clear a rut without a last-second swerve.
+            foreach(var rut in Track.Ruts){
+                double ahead=Track.Gap(rut.Distance,bike.Distance);
+                if(ahead<0||ahead>Math.Max(30,bike.Speed*2.35))continue;
+                double miss=Math.Abs(lane/Track.WidthAt(bike.Distance)-rut.LaneFraction)*Track.WidthAt(rut.Distance);
+                value-=1.35*(1-Ramp((miss-rut.HalfWidth)/.87));
+            }
             foreach(var other in order.Where(b=>b!=bike&&!b.Fell&&!b.Excluded&&!b.Retired))
             {
                 double gap=RacingSpace.ProgressGap(Track,bike,other);
@@ -280,6 +277,7 @@ public sealed partial class RaceSimulation
             value+=.20*Math.Sin(bike.Distance*.015+bike.Gate*1.5+lane);
             if(value>bestValue){bestValue=value;best=lane;}
         }
+        if(threat is not null&&CanCloseInside(bike,threat,order))best=1.38;
         if(bike.ContactSeconds==0)
         {
             if(threat is not null&&Math.Abs(best-threat.Lane)<2.1)
@@ -287,7 +285,7 @@ public sealed partial class RaceSimulation
             else if(order.Any(b=>b!=bike&&RacingSpace.ProgressGap(Track,bike,b) is >0 and <9))
                 bike.Duel=best<Track.WidthAt(bike.Distance)/2?DuelAction.AttackInside:DuelAction.AttackOutside;
         }
-        bike.NextLineChoice=Time+.18;bike.TargetLaneFraction=best/Track.WidthAt(bike.Distance);return best;
+        bike.NextLineChoice=Time+.48;bike.TargetLaneFraction=best/Track.WidthAt(bike.Distance);return best;
     }
     public void Restart()
     {
@@ -297,7 +295,7 @@ public sealed partial class RaceSimulation
         foreach(var bike in Bikes.Where(b=>!b.Excluded&&b.InjuryMatches==0))
         {bike.Distance=0;bike.Speed=0;bike.Lane=Track.GridLane(bike.Gate);bike.RutLaps.Clear();bike.Lean=0;bike.RollVelocity=0;bike.Heading=0;bike.SlipAngle=0;bike.Slip=0;bike.SlipDeceleration=0;bike.Throttle=0;bike.LateralSpeed=0;bike.BlockedBy=null;bike.ContactWith=null;bike.ContactSeconds=0;bike.Duel=DuelAction.None;bike.FinishTime=null;}
         foreach(var bike in Bikes.Where(b=>!b.Excluded&&b.InjuryMatches==0)){bike.Fell=false;bike.RoostLoad=0;bike.RemovedFromTrack=false;}
-        foreach(var bike in Bikes)bike.NextLineChoice=0;
+        foreach(var bike in Bikes){bike.NextLineChoice=0;bike.ClosingPressure=0;bike.LineFraction=0;}
         launched.Clear();
         Time=0;SequenceTime=0;TapeReleaseAt=GreenLightAt+1.4+random.Next()*1.4;NeedsRestart=false;Restarts++;
     }
